@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Nişan Lab</title>
-<meta name="claude:search" content="Telefonu tabanca gibi tutarak nişan ve tetik kontrolü çalışılan kuru atış eğitim uygulaması. Jiroskopla el hareketi ölçülür, tetik basılı tutulur, ISSF 25 m hedefinde puan, stabilite skoru, namlu izi ve 8 yönlü hata teşhisi verilir. Sensör yoksa simüle edilmiş el titremesiyle çalışır.">
+<meta name="claude:search" content="Telefonu tabanca gibi tutarak nişan ve tetik kontrolü çalışılan kuru atış eğitim uygulaması. Jiroskopla el hareketi ölçülür, tetik basılı tutulur, ISSF hedefinde (25, 50, 100 m, perspektifli poligon sahnesi) puan, stabilite skoru, namlu izi ve 8 yönlü hata teşhisi verilir. Sensör yoksa simüle edilmiş el titremesiyle çalışır.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121816">
 <style>
@@ -49,12 +49,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 <canvas class="plot" id="tr" width="600" height="260" aria-label="Atış öncesi ve sonrası nişan hareketi"></canvas>
 <p class="note">Mavi: tetikten önceki 0,6 sn · kırmızı: tetik kırılması ve sonrası 0,1 sn. Ölçek atış mesafesine göre cm.</p>
 <details><summary>Ayarlar</summary><div class="set">
-<label>Mesafe<select id="dist"><option>5</option><option>10</option><option selected>15</option><option>25</option></select></label>
+<label>Mesafe (m)<select id="dist"><option selected>25</option><option>50</option><option>100</option></select></label>
+<label>Hassasiyet<select id="gain"><option value=".2">Çok düşük</option><option value=".35" selected>Düşük</option><option value=".5">Orta</option><option value=".75">Yüksek</option><option value="1">Gerçek (1:1)</option></select></label>
+<label>Görüş alanı<select id="fov"><option value="4.5">Dar (yakın)</option><option value="8" selected>Orta</option><option value="14">Geniş (derinlik)</option></select></label>
 <label>Atış eli<select id="hand"><option value="1">Sağ el</option><option value="-1">Sol el</option></select></label>
 <label>Merkeze dönüş (sn)<select id="leak"><option value="0">Kapalı</option><option value="30">30</option><option value="12" selected>12</option><option value="6">6</option></select></label>
-<label>Ses<select id="snd"><option value="2">Atış sesi</option><option value="1" selected>Tetik klik</option><option value="0">Kapalı</option></select></label>
+<label>Ses<select id="snd"><option value="2" selected>Atış sesi</option><option value="1">Tetik klik</option><option value="0">Kapalı</option></select></label>
 <label class="chk"><input type="checkbox" id="ix">Yatay ters</label><label class="chk"><input type="checkbox" id="iy">Dikey ters</label>
-</div><p class="note">Telefonu sağa çevirince hedef sola kaymıyorsa ilgili "ters" kutusunu işaretle. Bluetooth selfie kumandası da tetik olarak çalışır.</p></details>
+</div><p class="note">Telefonu sağa çevirince hedef sola kaymıyorsa ilgili "ters" kutusunu işaretle. Bluetooth selfie kumandası da tetik olarak çalışır. Hassasiyet, telefonun hareketinin nişana ne kadarının yansıyacağını belirler; "Gerçek" 1:1 çalışır. Görüş alanı genişledikçe poligonun derinliği daha çok görünür ama hedef küçülür. 100 m'de hedef 100 cm'dir.</p></details>
 <h2>Oturumlar</h2>
 <table><thead><tr><th>Tarih</th><th>Atış</th><th>Ort.</th><th>Stabilite</th></tr></thead><tbody id="hist"></tbody></table>
 <p class="note">Sonuçlar yalnızca bu cihazda saklanır.</p>
@@ -76,7 +78,7 @@ let aim={x:0,y:0},kick={x:0,y:0},buf=[],shots=[],session=[],pressing=false,press
 const now=()=>performance.now()/1000;
 function size(){dpr=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
-const D=()=>+$("dist").value,toCm=a=>Math.tan(a*Math.PI/180)*D()*100;
+const D=()=>+$("dist").value,TS=()=>D()>=100?2:1,toCm=a=>Math.tan(a*Math.PI/180)*D()*100;
 function setMode(m){mode=m;$("mV").setAttribute("aria-pressed",m=="v");$("mC").setAttribute("aria-pressed",m=="c");$("cam").style.display=m=="c"?"block":"none";if(m=="c")cam()}
 $("mV").onclick=()=>setMode("v");$("mC").onclick=()=>setMode("c");
 async function cam(){if(camStream)return;try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});$("cam").srcObject=camStream;await $("cam").play()}catch(e){$("sens").textContent="Kamera açılamadı: izin verilmedi ya da sayfa https değil. Sanal görünüm kullanılıyor.";setMode("v")}}
@@ -85,7 +87,7 @@ gotSensor=true;sim=false;hzN++;if(t-hzT>1){hz=hzN/(t-hzT);hzN=0;hzT=t}
 const th=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
 let pitch=r.beta*Math.cos(th)-r.gamma*Math.sin(th),yaw=r.beta*Math.sin(th)+r.gamma*Math.cos(th);
 if($("ix").checked)yaw=-yaw;if($("iy").checked)pitch=-pitch;
-aim.x+=-yaw*dt;aim.y+=pitch*dt;const lk=+$("leak").value;if(lk){aim.x-=aim.x*dt/lk;aim.y-=aim.y*dt/lk}
+const g=+$("gain").value;aim.x+=-yaw*dt*g;aim.y+=pitch*dt*g;const lk=+$("leak").value;if(lk){aim.x-=aim.x*dt/lk;aim.y-=aim.y*dt/lk}
 record(t,Math.hypot(pitch,yaw))}
 function record(t,w){buf.push({t,x:aim.x+kick.x,y:aim.y+kick.y,w});while(buf.length&&buf[0].t<t-3)buf.shift()}
 async function start(){$("startMsg").textContent="";
@@ -97,22 +99,32 @@ started=true;$("start").style.display="none";aim={x:0,y:0};
 setTimeout(()=>{$("sens").textContent=gotSensor?"Sensör: aktif, yaklaşık "+Math.round(hz||60)+" ölçüm/sn. Nişan alıp Merkezle'ye basarak sıfırlayabilirsin.":"Hareket sensörüne erişilemedi (cihazda yok ya da bu sayfa ortamı izin vermiyor). Deneme için simüle edilmiş el titremesi kullanılıyor."},1500)}
 $("go").onclick=start;
 $("cal").onclick=()=>{aim={x:0,y:0};buf=[]};
-let ac=null;function sound(){const m=+$("snd").value;if(!m||!ac)return;try{const c=ac.currentTime;if(m==1){const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.setValueAtTime(1800,c);g.gain.setValueAtTime(.25,c);g.gain.exponentialRampToValueAtTime(.001,c+.04);o.connect(g).connect(ac.destination);o.start();o.stop(c+.05)}else{const n=ac.sampleRate*.4|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type="lowpass";f.frequency.value=2400;g.gain.value=.8;s.connect(f).connect(g).connect(ac.destination);s.start()}}catch(e){}}
+let ac=null,rv=null;
+function reverb(){if(rv)return rv;const n=ac.sampleRate*1.4|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}rv=ac.createConvolver();rv.buffer=b;const w=ac.createGain();w.gain.value=.3;rv.connect(w);w.connect(ac.destination);return rv}
+function noise(dur){const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;return s}
+function env(g,t0,pk,dec){g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(pk,t0+.002);g.gain.exponentialRampToValueAtTime(.0001,t0+dec)}
+function shot(c0,vol,lpf){const out=ac.createGain();out.gain.value=vol;const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=lpf;const cp=ac.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=10;out.connect(lp);lp.connect(cp);cp.connect(ac.destination);cp.connect(reverb());
+{const s=noise(.12),f=ac.createBiquadFilter(),g=ac.createGain();f.type="highpass";f.frequency.value=1500;env(g,c0,1,.09);s.connect(f);f.connect(g);g.connect(out);s.start(c0)}
+{const s=noise(.4),f=ac.createBiquadFilter(),g=ac.createGain();f.type="lowpass";f.frequency.setValueAtTime(3200,c0);f.frequency.exponentialRampToValueAtTime(350,c0+.28);env(g,c0,1,.32);s.connect(f);f.connect(g);g.connect(out);s.start(c0)}
+{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(150,c0);o.frequency.exponentialRampToValueAtTime(40,c0+.18);env(g,c0,1.2,.24);o.connect(g);g.connect(out);o.start(c0);o.stop(c0+.32)}}
+function sound(){const m=+$("snd").value;if(!m||!ac)return;try{if(ac.state==="suspended")ac.resume();const c=ac.currentTime+.005;
+if(m==1){const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.setValueAtTime(1800,c);g.gain.setValueAtTime(.25,c);g.gain.exponentialRampToValueAtTime(.001,c+.04);o.connect(g);g.connect(ac.destination);o.start(c);o.stop(c+.05)}
+else{shot(c,.9,20000);shot(c+2*(D()+4)/343,Math.max(.07,.3-D()/400),900)}}catch(e){}}
 function down(e){if(e){e.preventDefault()}if(!started){start();return}if(pressing)return;pressing=true;press={t0:now(),p:0,brk:.85+Math.random()*.13};if(sim)press.j=.5+Math.random()}
 function up(){if(!pressing)return;pressing=false;const held=now()-press.t0;if(press.p<press.brk){if(held<.2)fire(1);else{$("last").className="";$("last").textContent="Tetik bırakıldı, atış kırılmadı. Basıncı kesmeden sürdür; kırılma anı sürpriz olmalı.";press.p=0}}}
 const tb=$("trig");tb.addEventListener("pointerdown",down);tb.addEventListener("pointerup",up);tb.addEventListener("pointercancel",up);tb.addEventListener("pointerleave",up);tb.addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("keydown",e=>{if(e.repeat||/SELECT|INPUT/.test(e.target.tagName))return;if(["Enter","AudioVolumeUp","AudioVolumeDown","VolumeUp","VolumeDown"].includes(e.key)){e.preventDefault();if(!started)start();else fire(0)}else if(e.code==="Space"){e.preventDefault();down()}});
 addEventListener("keyup",e=>{if(e.code==="Space")up()});
-function fire(jerk){pressing=false;const t=now();if(sim&&jerk){kick.x-=.12*$("hand").value;kick.y-=.16}
-press.p=0;sound();const bx=aim.x+kick.x,by=aim.y+kick.y;setTimeout(()=>analyze(t,bx,by,jerk),130)}
+function fire(jerk){pressing=false;const t=now();if(sim&&jerk){const gg=+$("gain").value;kick.x-=.12*$("hand").value*gg;kick.y-=.16*gg}
+press.p=0;sound();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}const bx=aim.x+kick.x,by=aim.y+kick.y;setTimeout(()=>analyze(t,bx,by,jerk),130)}
 const at=t=>{let b=buf[0];for(const q of buf){if(q.t>t)break;b=q}return b||{x:aim.x,y:aim.y}};
 function analyze(tb,bx,by,jerk){const pre=buf.filter(q=>q.t>=tb-.6&&q.t<=tb),post=buf.filter(q=>q.t>tb&&q.t<=tb+.11);
 const a0=at(tb-.15),a1=at(tb+.1),dx=a1.x-a0.x,dy=a1.y-a0.y,m=Math.hypot(dx,dy);
 const b0=at(tb-.6),b1=at(tb-.35),base=Math.hypot(b1.x-b0.x,b1.y-b0.y);
-const hx=toCm(bx),hy=-toCm(by),r=Math.hypot(hx,hy),sc=r>25?0:Math.max(0,Math.min(10,11-Math.ceil(Math.max(r,.001)/2.5)));
+const g=+$("gain").value,hx=toCm(bx),hy=-toCm(by),r=Math.hypot(hx,hy)/TS(),sc=r>25?0:Math.max(0,Math.min(10,11-Math.ceil(Math.max(r,.001)/2.5)));
 const rec=buf.filter(q=>q.t>=tb-.3&&q.t<=tb),sp=rec.length?rec.reduce((a,q)=>a+q.w,0)/rec.length:0;
-const st=Math.max(0,Math.min(100,Math.round(100*Math.exp(-sp/6)-m*120)));
-let dg=null;if(jerk||m>Math.max(.035,base*1.6)){const hand=+$("hand").value,ang=Math.atan2(dy,dx*hand)*180/Math.PI;dg=DIAG[((Math.round(ang/45)%8)+8)%8];if(jerk&&!(dy<0))dg=DIAG[5]}
+const st=Math.max(0,Math.min(100,Math.round(100*Math.exp(-sp/6)-(m/g)*120)));
+let dg=null;if(jerk||m>Math.max(.035*g,base*1.6)){const hand=+$("hand").value,ang=Math.atan2(dy,dx*hand)*180/Math.PI;dg=DIAG[((Math.round(ang/45)%8)+8)%8];if(jerk&&!(dy<0))dg=DIAG[5]}
 const s={x:hx,y:hy,sc,x10:r<=1.25,st,dg,jerk,d:D()};shots.push(s);session.push(s);
 lastTr={pre,post,bx,by,s:st};ui();trace();save()}
 function ui(){const n=shots.length;$("sN").textContent=n;$("sA").textContent=n?(shots.reduce((a,b)=>a+b.sc,0)/n).toFixed(1):"–";
@@ -127,23 +139,36 @@ const P=q=>[w/2+toCm(q.x-T.bx)*k,h/2-toCm(q.y-T.by)*k];
 const line=(arr,col,lw)=>{if(arr.length<2)return;g.strokeStyle=col;g.lineWidth=lw;g.beginPath();arr.forEach((q,i)=>{const[a,b]=P(q);i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke()};
 line(T.pre,"#5aa2e6",2);line([{x:T.bx,y:T.by}].concat(T.post),"#f07a3e",3);g.fillStyle="#f07a3e";g.beginPath();g.arc(w/2,h/2,5,0,7);g.fill();
 g.fillStyle="#e8ece9";g.fillText("Stabilite "+T.s+"/100",12,22);g.fillStyle="#97a69f";const cm=Math.max(1,Math.round(ext/2));g.fillRect(w-16-cm*k,h-18,cm*k,3);g.fillText(cm+" cm",w-16-cm*k,h-26)}
-function target(cx,cy,pc){for(let i=1;i<=10;i++){const rr=(11-i)*2.5*pc;x.beginPath();x.arc(cx,cy,rr,0,7);x.fillStyle=i>=7?"#151515":"#efeadf";x.fill();x.strokeStyle=i>=7?"#efeadf":"#151515";x.lineWidth=Math.max(.6,pc*.12);x.stroke()}
-x.beginPath();x.arc(cx,cy,1.25*pc,0,7);x.stroke();
+function target(cx,cy,pc,ts){const pr=pc*ts;for(let i=1;i<=10;i++){const rr=(11-i)*2.5*pr;x.beginPath();x.arc(cx,cy,rr,0,7);x.fillStyle=i>=7?"#151515":"#efeadf";x.fill();x.strokeStyle=i>=7?"#efeadf":"#151515";x.lineWidth=Math.max(.6,pr*.12);x.stroke()}
+x.beginPath();x.arc(cx,cy,1.25*pr,0,7);x.stroke();
 shots.forEach((s,i)=>{if(s.d!==D())return;x.beginPath();x.arc(cx+s.x*pc,cy+s.y*pc,Math.max(2.5,.45*pc),0,7);x.fillStyle=s.dg?"#f07a3e":"#5fbf8a";x.fill();if(i==shots.length-1){x.strokeStyle="#fff";x.lineWidth=1.5;x.stroke()}})}
 function sights(cx,cy){const s=Math.min(W,H)/360;x.fillStyle="#0b0b0b";x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=1;
 x.fillRect(cx-2.5*s,cy,5*s,44*s);x.fillRect(cx-44*s,cy,35*s,58*s);x.fillRect(cx+9*s,cy,35*s,58*s);x.globalAlpha=.8;x.fillRect(cx-44*s,cy+58*s,88*s,H);x.globalAlpha=1;x.strokeRect(cx-44*s,cy,35*s,58*s);x.strokeRect(cx+9*s,cy,35*s,58*s);
 x.fillStyle="#fff";[[cx,cy+5*s],[cx-17*s,cy+8*s],[cx+17*s,cy+8*s]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.2*s,0,7);x.fill()})}
-function draw(){x.clearRect(0,0,W,H);const cx=W/2,cy=H*.46,ax=aim.x+kick.x,ay=aim.y+kick.y;
-if(mode=="v"){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2a302d");g.addColorStop(.55,"#454b46");g.addColorStop(.56,"#5d5a52");g.addColorStop(1,"#8a8477");x.fillStyle=g;x.fillRect(0,0,W,H);
-const K=Math.min(W,H)*.42/1.146,pc=K*(180/Math.PI)/(D()*100),tx=cx-ax*K,ty=cy+ay*K;
-x.fillStyle="#2b2b2b";x.fillRect(tx-2,ty+26*pc,4,H);target(tx,ty,pc);sights(cx,cy)}
+function scene3d(ox,oy,K,D0){const R=180/Math.PI,EYE=1.5,TZ=1.2,LW=1.2,WW=2.8,dz=Math.atan((EYE-TZ)/D0)*R,yh=oy-dz*K,df=D0+4,dn=3;
+const P=(w,z,d)=>[ox+Math.atan(w/d)*R*K,oy+(Math.atan((EYE-z)/d)*R-dz)*K];
+const poly=(pts,col)=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=col;x.fill()};
+let g=x.createLinearGradient(0,yh-H*.8,0,yh);g.addColorStop(0,"#5a7b97");g.addColorStop(1,"#b9c9d0");x.fillStyle=g;x.fillRect(0,0,W,H);
+g=x.createLinearGradient(0,yh,0,yh+H*.9);g.addColorStop(0,"#8f9677");g.addColorStop(1,"#4f5540");x.fillStyle=g;x.fillRect(0,yh,W,H-yh+1);
+x.beginPath();x.moveTo(0,yh);for(let i=0;i<=W;i+=6)x.lineTo(i,yh-(.22+.1*Math.sin(i*.019+1)+.06*Math.sin(i*.061))*K);x.lineTo(W,yh);x.closePath();x.fillStyle="#74867a";x.fill();
+for(const sd of[-1,1])poly([P(sd*WW,0,dn),P(sd*WW,0,df),P(sd*WW,2.4,df),P(sd*WW,2.4,dn)],sd<0?"#6b6753":"#5f5b49");
+const a=P(-WW,3.5,df),b=P(WW,0,df);x.fillStyle="#76684c";x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);x.fillStyle="#8b7c5c";x.fillRect(a[0],a[1],b[0]-a[0],Math.max(1,(b[1]-a[1])*.07));
+poly([P(-LW,0,dn),P(LW,0,dn),P(LW,0,D0+1.5),P(-LW,0,D0+1.5)],"#8d8a7e");
+x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=1.5;x.beginPath();for(const sd of[-1,1]){const p0=P(sd*LW,0,dn),p1=P(sd*LW,0,D0+1.5);x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1])}x.stroke();
+const st=D0<=25?5:D0<=50?10:25;x.font="11px system-ui";x.fillStyle="rgba(255,255,255,.8)";
+for(let d=st;d<D0;d+=st){const l=P(-LW,0,d),r=P(LW,0,d);if(l[1]<-10||l[1]>H+10)continue;x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=1.5;x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(r[0],r[1]);x.stroke();const t=P(LW+.15,0,d);if(t[1]>18&&t[1]<H-4)x.fillText(d+" m",Math.min(t[0],W-36),t[1]-3)}
+g=x.createLinearGradient(0,yh-H*.15,0,yh+H*.35);const al=Math.min(.45,.12+D0/300);g.addColorStop(0,"rgba(205,218,224,0)");g.addColorStop(.4,"rgba(205,218,224,"+al+")");g.addColorStop(1,"rgba(205,218,224,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+return P(0,0,D0)[1]}
+function draw(){x.clearRect(0,0,W,H);const cx=W/2,cy=H*.42,ax=aim.x+kick.x,ay=aim.y+kick.y;
+if(mode=="v"){const K=Math.min(W,H)/(+$("fov").value),pc=K*(180/Math.PI)/(D()*100),ts=TS(),tx=cx-ax*K,ty=cy+ay*K,yg=scene3d(tx,ty,K,D());
+const pw=Math.max(2,pc*1.6*ts),pt=ty+26*pc*ts;x.fillStyle="#2b2b2b";x.fillRect(tx-pw/2,pt,pw,Math.max(0,yg-pt));target(tx,ty,pc,ts);sights(cx,cy)}
 else{const s=Math.min(W,H)/360;x.strokeStyle="rgba(240,122,62,.95)";x.lineWidth=2;x.beginPath();x.arc(cx,cy,14*s,0,7);for(const[a,b,c,d]of[[-34,0,-8,0],[8,0,34,0],[0,-34,0,-8],[0,8,0,34]]){x.moveTo(cx+a*s,cy+b*s);x.lineTo(cx+c*s,cy+d*s)}x.stroke();
 x.fillStyle="#fff";x.font="13px system-ui";x.fillText("Kamera modu: kâğıt hedefe nişan al. Puanlama sanal modda.",10,H-12)}
-x.fillStyle="rgba(255,255,255,.85)";x.font="12px system-ui";x.fillText(D()+" m"+(sim&&started?" · simülasyon":""),10,18)}
+x.fillStyle="rgba(255,255,255,.85)";x.font="12px system-ui";x.fillText(D()+" m · "+50*TS()+" cm hedef"+(sim&&started?" · simülasyon":""),10,18)}
 let lt=now();function loop(){const t=now(),dt=Math.min(.05,t-lt);lt=t;tNow=t;
-if(sim){const s=started?1:.6;aim.x=s*(.13*Math.sin(t*1.3)+.05*Math.sin(t*3.1+1)+.015*Math.sin(t*11));aim.y=s*(.09*Math.cos(t*.9)+.04*Math.sin(t*2.3)+.015*Math.cos(t*13));
-if(pressing){const k=press.p*press.p*press.j*.18;aim.x-=k*$("hand").value*.6;aim.y-=k}
-const pv=buf[buf.length-1];record(t,pv?Math.hypot(aim.x+kick.x-pv.x,aim.y+kick.y-pv.y)/Math.max(dt,.001):0)}
+if(sim){const gg=+$("gain").value,s=(started?1:.6)*gg;aim.x=s*(.13*Math.sin(t*1.3)+.05*Math.sin(t*3.1+1)+.015*Math.sin(t*11));aim.y=s*(.09*Math.cos(t*.9)+.04*Math.sin(t*2.3)+.015*Math.cos(t*13));
+if(pressing){const k=press.p*press.p*press.j*.18*gg;aim.x-=k*$("hand").value*.6;aim.y-=k}
+const pv=buf[buf.length-1];record(t,pv?Math.hypot(aim.x+kick.x-pv.x,aim.y+kick.y-pv.y)/Math.max(dt,.001)/gg:0)}
 const kd=Math.exp(-dt*5);kick.x*=kd;kick.y*=kd;
 if(pressing){press.p+=dt/.9;if(press.p>=press.brk)fire(0)}
 $("tp").style.width=Math.min(100,press.p*100)+"%";$("tl").textContent=pressing?"Bas… bas…":"Tetik (basılı tut)";
