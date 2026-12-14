@@ -24,11 +24,23 @@ Telefonu ya da tableti tabanca gibi tutarak nişan ve tetik kontrolü çalışı
 - **Tetik:** Basılı tutunca basınç artar, kırılma anı 0,85-0,98 arası rastgele (sürpriz kırılma). 0,2 sn'den kısa dokunuş "tetik koparma" sayılır. Enter / ses tuşu (Bluetooth selfie kumandası) anında atış.
 - **Analiz (`analyze`):** Kırılmadan 0,15 sn önce ile 0,1 sn sonrası arasındaki nişan yer değiştirmesi, 0,6-0,35 sn öncesindeki taban harekete göre değerlendirilir. Eşiği aşarsa yönü 8 sektöre ayrılıp klasik hata tablosundan teşhis verilir (sol el için yatay yön aynalanır).
 - **Stabilite:** Son 0,3 sn ortalama açısal hız ve tetik anı sapmasından 0-100 puan.
-- **Kayıt:** Oturum özetleri `localStorage` (`nisanlab.v1`) içinde, yalnızca o cihazda.
+- **Takip puanı:** Kırılmadan 0,08-0,65 sn sonrasındaki nişan tutuşu ölçülür: ortalama açısal hız ve toplam kayma (hassasiyete bölünerek) 0-100 puana çevrilir. Erken indirme (0,25° üzeri aşağı), yukarı kaçma, yana kayma ve titreme ayrı yorumlanır. Simülasyon modunda yaklaşık beşte bir atışa rastgele erken indirme eklenir, böylece özellik sensörsüz de denenebilir.
+- **Atış tahmini:** "Atış tahmini" düğmesi açıkken atıştan sonra puan gizlenir, hedef büyütülerek gösterilir; mermiyi nereye gitti sandığına dokunursun. Sonra tahminle gerçek isabet arasındaki fark cm olarak (ve halka cinsinden değerlendirilerek) gösterilir, ortalama tahmin farkı özet satırında tutulur. Yalnızca sanal modda çalışır. Seçim cihazda hatırlanır.
+- **Kayıt:** Oturum özetleri `localStorage` (`nisanlab.v1`) içinde, yalnızca o cihazda. Oturum tablosunda ortalama takip puanı da bulunur.
+
+## Tam ekran uygulama (PWA)
+
+`manifest.webmanifest`, `sw.js` ve `icons/` ile sayfa ana ekrana uygulama olarak eklenebilir; adres çubuğu olmadan tam ekran açılır.
+
+- **iPad / iPhone:** Safari'de Paylaş > Ana Ekrana Ekle.
+- **Android:** Chrome'da menü > Uygulamayı yükle (Ayarlar'daki düğme de çıkar).
+- **Çevrimdışı:** Service worker ağ öncelikli çalışır: internet varken her açılışta en yeni sürümü alır ve önbelleğe yazar, internet yoksa önbellekten açar. Güncelleme için kullanıcının bir şey yapması gerekmez.
+- Dosya listesi: `index.html`, `manifest.webmanifest`, `sw.js`, `icons/` (192, 512, maskable, apple-touch-icon).
 
 ## Geliştirme fikirleri
 
 - Kamera modunda kâğıt hedefi OpenCV.js ile tanıyıp puanlama
-- Günlük antrenman programı, süreli egzersizler, atış tahmini (shot call)
+- Seri ve program modu (10 atışlık seri, süreli seans, ısınma/dinlenme), ilerleme grafiği
 - Capacitor ile Android/iOS uygulaması
-- Gerçek cihazlarda eksen yönleri ve eşiklerin ince ayarı
+- Gerçek cihazlarda eksen yönleri, takip ve tahmin eşiklerinin ince ayarı
+- Kalibrasyon sihirbazı, rüzgâr ve mermi düşüşü
