@@ -1,5 +1,5 @@
 // Nişan Lab service worker: ağ öncelikli (güncelleme hemen gelir), ağ yoksa önbellekten açar.
-const V = "nisanlab-v7";
+const V = "nisanlab-v8";
 const SHELL = ["./", "index.html", "gun3d.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

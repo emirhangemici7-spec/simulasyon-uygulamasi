@@ -58,10 +58,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 <details id="rng"><summary>Atış alanı: ortam sesi ve komutlar</summary><div class="set">
 <label>Ortam sesleri (uzaktan atışlar, kovan, kuş, rüzgâr)<select id="rgamb"><option value="1" selected>Açık</option><option value="0">Kapalı</option></select></label>
 <label>Sesli komut (Türkçe)<select id="rgvoice"><option value="1" selected>Açık</option><option value="0">Yalnız yazı</option></select></label>
+<label>Komut sesi<select id="rgtone"><option value="1" selected>Sert erkek sesi (kısa, bağırır gibi)</option><option value="0">Normal</option></select></label>
 <label>Ortam seviyesi<select id="rglvl"><option value=".3">Düşük</option><option value=".6" selected>Orta</option><option value="1">Yüksek</option></select></label>
 <label>Seri atış sayısı<select id="rgn"><option value="5" selected>5 atış</option><option value="10">10 atış</option></select></label>
 <div class="row"><button id="rgs">Seriyi başlat (komutlu)</button><button id="rgx">Seriyi durdur</button></div>
-<p class="note">Seri başlayınca amir sırasıyla "Atıcılar atış hattına", "Silahlarınızı doldurun", "Hazır", "Ateş!" der. "Ateş!" komutundan önce tetik çekilemez; seri bitince "Ateşi kes", silahı boşaltma ve kontrol komutları gelir. Komutlar genel atış alanı düzenine göre örnektir; gerçek tesiste amirin ve tesisin kurallarına uy. Üstteki "Atış alanı" düğmesi sesleri ve komutların hepsini tek dokunuşla kapatır. Sesli komut, cihazın Türkçe ses motoruna bağlıdır; yoksa komut yalnız yazı olarak görünür.</p></div></details>
+<p class="note">Seri başlayınca amir sırasıyla "Atış hattına!", "Şarjör tak!", "Kapak takımını çek, bırak!", "Hedeflere dikkat!", "Atış serbest!" der. "Atış serbest!" komutundan önce tetik çekilemez; seri bitince "Ateşi kes!", "Şarjörü çıkar!", "Kapak takımını çek, kontrol et!" komutları gelir. Komutlar genel atış alanı düzenine göre örnektir; gerçek tesiste amirin ve tesisin kurallarına uy. Üstteki "Atış alanı" düğmesi sesleri ve komutların hepsini tek dokunuşla kapatır. Sesli komut, cihazın Türkçe ses motoruna bağlıdır; yoksa komut yalnız yazı olarak görünür.</p></div></details>
 <details id="gdet"><summary>Tabanca detayı (arkadan görünüş)</summary><div id="gdw"><canvas id="gd3" style="display:none"></canvas><canvas id="gd"></canvas></div><div id="gv" hidden><button id="vb">Arkadan</button><button id="vs2">Yandan</button><button id="vf">Önden</button><button id="vt">Üstten</button></div><p class="note" id="gdd"></p></details>
 <details><summary>Ayarlar</summary><div class="set">
 <label>Tabanca<select id="gun"></select></label>
@@ -107,8 +108,7 @@ const GUNS=[
 {n:"Canik METE SFT",sty:"mete",lsr:.165,pull:.78,da:1,rec:.9,nw:9,fw:2.3,col:"#1b1d1e",sl:"#25282a",fd:"#f4f4f4",rd:1,d:"3 beyaz noktalı nişangâh, rüzgârlık ayarlı gez; optik hazır kızak, arka tırtıl ve arka uç kapağı; geniş beavertail."},
 {n:"Sarsılmaz SAR9",sty:"sar9",lsr:.16,pull:.95,da:1,rec:1.05,nw:10,fw:2.6,col:"#1f2122",sl:"#2c3033",fd:"#f4f4f4",rd:1,d:"Gezin altında polimer arka kapak (slide plate); düşük profilli dovetail gez iki beyaz noktalı, rüzgârlık ayarlı; kızak kare, ön ucu pahlı."},
 {n:"Sarsılmaz Kılınç 2000",sty:"k2000",lsr:.17,pull:.9,da:1.4,rec:.85,nw:9.5,fw:2.5,col:"#2a2d30",sl:"#2f3336",fd:"#f4f4f4",rd:1,d:"Tamamı çelik, açıkta horoz (çekiç); DA/SA. Dovetail beyaz noktalı kare gez, sökülebilir arpacık, arkada eğik tırtıllar. İlk atışta horoz yatık (ağır tetik), sonra kurulu."},
-{n:"Canik Rival-S (3B model)",sty:"sar9",m3d:"rival-s",lsr:.196,pull:.8,da:1,rec:.8,nw:9,fw:2.4,col:"#1a1c1e",sl:"#2c3033",fd:"#f4f4f4",rd:1,d:"Yarış tabancası: kompansatörlü uzun kızak, optik montajı, gümüş kızak ve siyah kabza. Gerçek 3B model; arka ve ön nişan, arka kapak ve striker göstergesi modelde görünür. Optik kapalıyken açık nişanla atış yapılır."},
-{n:"Canik METE SFT Threaded (3B model)",sty:"sar9",m3d:"mete-sft",lsr:.167,pull:.78,da:1,rec:.9,nw:9,fw:2.3,col:"#1b1d1e",sl:"#25282a",fd:"#f4f4f4",rd:1,d:"Canik METE SFT Threaded için sadeleştirilmiş 3B model (düşük çokgenli): kızak, kabza, şarjör, tetik ve beyaz noktalı arka-ön nişan. Dokulu detaylar yoktur, bu yüzden sade görünür."}];
+{n:"Canik Rival-S (3B model)",sty:"sar9",m3d:"rival-s",lsr:.196,pull:.8,da:1,rec:.8,nw:9,fw:2.4,col:"#1a1c1e",sl:"#2c3033",fd:"#f4f4f4",rd:1,d:"Yarış tabancası: kompansatörlü uzun kızak, optik montajı, gümüş kızak ve siyah kabza. Gerçek 3B model; arka ve ön nişan, arka kapak ve striker göstergesi modelde görünür. Optik kapalıyken açık nişanla atış yapılır."}];
 const GN=()=>GUNS[+$("gun").value||0],cycOn=()=>$("cyc").value==="1"&&mode=="v";
 const ease=u=>1-Math.pow(1-u,3),easeIO=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 function raise(){gun.st="raise";gun.t0=now();gun.first=true}
@@ -155,51 +155,77 @@ let ac=null,rv=null;
 function reverb(){if(rv)return rv;const n=ac.sampleRate*1.4|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}rv=ac.createConvolver();rv.buffer=b;const w=ac.createGain();w.gain.value=.3;rv.connect(w);w.connect(ac.destination);return rv}
 function noise(dur){const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;return s}
 function env(g,t0,pk,dec){g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(pk,t0+.002);g.gain.exponentialRampToValueAtTime(.0001,t0+dec)}
-function shot(c0,vol,lpf){const out=ac.createGain();out.gain.value=vol;const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=lpf;const cp=ac.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=10;out.connect(lp);lp.connect(cp);cp.connect(ac.destination);cp.connect(reverb());
-{const s=noise(.12),f=ac.createBiquadFilter(),g=ac.createGain();f.type="highpass";f.frequency.value=1500;env(g,c0,1,.09);s.connect(f);f.connect(g);g.connect(out);s.start(c0)}
-{const s=noise(.4),f=ac.createBiquadFilter(),g=ac.createGain();f.type="lowpass";f.frequency.setValueAtTime(3200,c0);f.frequency.exponentialRampToValueAtTime(350,c0+.28);env(g,c0,1,.32);s.connect(f);f.connect(g);g.connect(out);s.start(c0)}
-{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(150,c0);o.frequency.exponentialRampToValueAtTime(40,c0+.18);env(g,c0,1.2,.24);o.connect(g);g.connect(out);o.start(c0);o.stop(c0+.32)}}
+let satC=null;function sat(){if(satC)return satC;const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(2.2*x)/Math.tanh(2.2)}return satC=c}
+// c0: zaman, vol: şiddet, lpf: yüksek frekans kesimi, o: {pan, wet, mech, pitch}
+function shot(c0,vol,lpf,o){o=o||{};const pt=o.pitch||1;const out=ac.createGain();out.gain.value=.45;const vg=ac.createGain();vg.gain.value=vol;
+const ws=ac.createWaveShaper();ws.curve=sat();const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=lpf;lp.Q.value=.4;
+const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=12;cp.attack.value=.001;cp.release.value=.14;
+let dest=ac.destination;if(o.pan!=null&&ac.createStereoPanner){const pn=ac.createStereoPanner();pn.pan.value=o.pan;pn.connect(ac.destination);dest=pn}
+out.connect(ws);ws.connect(vg);vg.connect(lp);lp.connect(cp);cp.connect(dest);const wg=ac.createGain();wg.gain.value=o.wet==null?1:o.wet;cp.connect(wg);wg.connect(reverb());
+const nz=(d,type,f0,f1,q,pk,dec,t0)=>{const s=noise(d),f=ac.createBiquadFilter(),g=ac.createGain();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t0);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t0+dec*.9);env(g,t0,pk,dec);s.connect(f);f.connect(g);g.connect(out);s.start(t0)};
+nz(.03,"highpass",2800*pt,0,.7,1.5,.012,c0);          // çatlak (namlu keskin patlaması)
+nz(.3,"bandpass",2400*pt,500*pt,.8,1.1,.24,c0);       // patlama gövdesi
+nz(.5,"lowpass",1100*pt,220*pt,.7,.9,.38,c0);         // alçak gürültü
+{const oc=ac.createOscillator(),g=ac.createGain();oc.type="sine";oc.frequency.setValueAtTime(180*pt,c0);oc.frequency.exponentialRampToValueAtTime(42*pt,c0+.2);env(g,c0,1.3,.26);oc.connect(g);g.connect(out);oc.start(c0);oc.stop(c0+.3)}
+{const oc=ac.createOscillator(),g=ac.createGain();oc.type="triangle";oc.frequency.setValueAtTime(320*pt,c0);oc.frequency.exponentialRampToValueAtTime(90*pt,c0+.08);env(g,c0,.5,.1);oc.connect(g);g.connect(out);oc.start(c0);oc.stop(c0+.12)}
+if(o.mech){nz(.05,"bandpass",1700,0,2.5,.28,.03,c0+.05);nz(.04,"bandpass",2300,0,3,.18,.025,c0+.11);   // kızak çarpması
+const oc=ac.createOscillator(),g=ac.createGain(),t=c0+.3+Math.random()*.1;oc.type="sine";oc.frequency.value=4300+Math.random()*900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.12,t+.002);g.gain.exponentialRampToValueAtTime(.0003,t+.12);oc.connect(g);g.connect(dest);oc.start(t);oc.stop(t+.14)}}
+// şarjör ve kapak takımı sesleri
+function tick(t,f,q,pk,dec){const s=noise(dec+.02),fl=ac.createBiquadFilter(),g=ac.createGain();fl.type="bandpass";fl.frequency.value=f;fl.Q.value=q;env(g,t,pk,dec);s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(t)}
+function thunk(t,f,pk){const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+.08);env(g,t,pk,.1);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.12)}
+function sndMag(){if(!ac||!RG.master)return;try{const t=ac.currentTime+.02;tick(t,2400,4,.5,.03);thunk(t+.02,170,.6);tick(t+.12,3600,5,.35,.02)}catch(e){}}
+function sndRack(){if(!ac||!RG.master)return;try{const t=ac.currentTime+.02;tick(t,1300,1.2,.35,.16);tick(t+.17,2000,3,.55,.04);thunk(t+.17,230,.5);tick(t+.46,2600,3,.6,.035);thunk(t+.46,260,.55)}catch(e){}}
 /* ---- Atış alanı: ortam sesi ve komutlar ---- */
 const RG={master:true,amb:true,voice:true,lvl:.6,tm:null,wind:null,ser:null};let serTok=0,cmdT=null;
-try{const v=JSON.parse(localStorage.getItem("nisanlab.range"));if(v){RG.master=v.master!==false;RG.amb=v.amb!==false;RG.voice=v.voice!==false;RG.lvl=+v.lvl||.6}}catch(e){}
-function rgSave(){try{localStorage.setItem("nisanlab.range",JSON.stringify({master:RG.master,amb:RG.amb,voice:RG.voice,lvl:RG.lvl}))}catch(e){}}
-function rgUI(){$("rgb").setAttribute("aria-pressed",RG.master);$("rgb").textContent="Atış alanı: "+(RG.master?"Açık":"Kapalı");$("rgamb").value=RG.amb?"1":"0";$("rgvoice").value=RG.voice?"1":"0";$("rglvl").value=String(RG.lvl)}
+try{const v=JSON.parse(localStorage.getItem("nisanlab.range"));if(v){RG.master=v.master!==false;RG.amb=v.amb!==false;RG.voice=v.voice!==false;RG.lvl=+v.lvl||.6;RG.tone=v.tone}}catch(e){}
+function rgSave(){try{localStorage.setItem("nisanlab.range",JSON.stringify({master:RG.master,amb:RG.amb,voice:RG.voice,lvl:RG.lvl,tone:$("rgtone").value}))}catch(e){}}
+function rgUI(){if(RG.tone)$("rgtone").value=RG.tone;$("rgb").setAttribute("aria-pressed",RG.master);$("rgb").textContent="Atış alanı: "+(RG.master?"Açık":"Kapalı");$("rgamb").value=RG.amb?"1":"0";$("rgvoice").value=RG.voice?"1":"0";$("rglvl").value=String(RG.lvl)}
 function banner(t,fire,ms){const c=$("cmd");c.textContent=t;c.className="on"+(fire?" fire":"");clearTimeout(cmdT);cmdT=setTimeout(()=>{c.className=""},ms||3200)}
+let trV=null;function pickVoice(){if(!("speechSynthesis" in window))return null;const vs=speechSynthesis.getVoices().filter(q=>/^tr/i.test(q.lang));if(!vs.length)return null;
+const male=vs.find(q=>/tolga|cem\b|ahmet|kerem|emre|erkek|male/i.test(q.name)&&!/female/i.test(q.name));if(male)return male;const nf=vs.find(q=>!/yelda|seda|filiz|zeynep|female|kad[ıi]n|ayşe|ece/i.test(q.name));return nf||vs[0]}
 function say(t,o){o=o||{};if(!RG.master)return;banner(t,o.fire,o.ms);
-if(RG.voice&&"speechSynthesis" in window){try{if(o.urgent)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="tr-TR";const v=speechSynthesis.getVoices().find(q=>/^tr/i.test(q.lang));if(v)u.voice=v;u.rate=o.fire?1.05:.95;u.pitch=.85;u.volume=1;speechSynthesis.speak(u)}catch(e){}}}
+if(RG.voice&&"speechSynthesis" in window){try{if(o.urgent)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="tr-TR";const v=pickVoice();if(v)u.voice=v;const hard=$("rgtone").value==="1";u.rate=hard?(o.fire?1.12:1.02):.95;u.pitch=hard?.2:.9;u.volume=1;speechSynthesis.speak(u)}catch(e){}}}
 function whistle(){if(!ac||!RG.master)return;try{const c=ac.currentTime+.01,o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.type="sine";o.frequency.value=2900;l.frequency.value=38;lg.gain.value=90;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,c);g.gain.linearRampToValueAtTime(.22,c+.02);g.gain.setValueAtTime(.22,c+.4);g.gain.linearRampToValueAtTime(0,c+.5);o.connect(g);g.connect(ac.destination);o.start(c);l.start(c);o.stop(c+.55);l.stop(c+.55)}catch(e){}}
 // ortam
 const ambOn=()=>RG.master&&RG.amb&&ac&&started;
-function distShot(c,v){shot(c,v*RG.lvl,1100+Math.random()*900)}
+function distShot(c,v){shot(c,v*RG.lvl,1100+Math.random()*900,{pitch:.85+Math.random()*.4,wet:1.4})}
+function laneShot(c,side,v){shot(c,v*RG.lvl,3200+Math.random()*1200,{pan:side*(.5+Math.random()*.4),pitch:.8+Math.random()*.5,wet:.6})}
 function casings(){const c0=ac.currentTime+.02,n=3+Math.floor(Math.random()*4);let t=0;for(let i=0;i<n;i++){t+=.04+Math.random()*.16/(1+i*.3);const o=ac.createOscillator(),g=ac.createGain(),f=3200+Math.random()*2600;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.05*RG.lvl,c0+t);g.gain.exponentialRampToValueAtTime(.0005,c0+t+.09);o.connect(g);g.connect(ac.destination);o.start(c0+t);o.stop(c0+t+.1)}}
 function bird(){const c0=ac.currentTime+.02,n=2+Math.floor(Math.random()*4),b=2400+Math.random()*1800;for(let i=0;i<n;i++){const t=c0+i*(.11+Math.random()*.05),o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*(1.3+Math.random()*.4),t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025*RG.lvl,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+.09);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.1)}}
 function ping(){const c0=ac.currentTime+.02;[1900,2760,4100].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.04*RG.lvl/(1+i),c0);g.gain.exponentialRampToValueAtTime(.0003,c0+.7);o.connect(g);g.connect(ac.destination);g.connect(reverb());o.start(c0);o.stop(c0+.75)})}
-function ambEvent(){const c=ac.currentTime+.05,r=Math.random();
-if(r<.45){const n=1+Math.floor(Math.random()*6);let t=0;for(let i=0;i<n;i++){t+=.3+Math.random()*.8;distShot(c+t,.05+Math.random()*.05)}}
-else if(r<.55){distShot(c,.13);distShot(c+.5+Math.random()*.5,.1)}
-else if(r<.7)casings();else if(r<.85)bird();else ping()}
+function laneString(c,side){const n=2+Math.floor(Math.random()*6),v=.32+Math.random()*.22;let t=0;for(let i=0;i<n;i++){t+=.32+Math.random()*(Math.random()<.3?1.3:.55);laneShot(c+t,side,v*(.88+Math.random()*.24))}return t}
+function ambEvent(){const c=ac.currentTime+.05,r=Math.random(),side=Math.random()<.5?-1:1;
+if(r<.5)laneString(c,side);
+else if(r<.68){laneString(c,-1);laneString(c+Math.random()*.4,1)}
+else if(r<.78){const n=1+Math.floor(Math.random()*5);let t=0;for(let i=0;i<n;i++){t+=.35+Math.random()*.8;distShot(c+t,.11+Math.random()*.1)}}
+else if(r<.86){distShot(c,.26);distShot(c+.5+Math.random()*.5,.2)}
+else if(r<.93)casings();else if(r<.97)bird();else ping()}
 function windOn(){if(RG.wind||!ac)return;try{const s=noise(8),f=ac.createBiquadFilter(),g=ac.createGain();s.loop=true;f.type="bandpass";f.frequency.value=420;f.Q.value=.6;g.gain.value=0;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();RG.wind={s,g,iv:setInterval(()=>{try{g.gain.setTargetAtTime((.01+Math.random()*.02)*RG.lvl,ac.currentTime,1.2)}catch(e){}},2500)}}catch(e){}}
 function windOff(){const w=RG.wind;if(!w)return;RG.wind=null;clearInterval(w.iv);try{w.g.gain.setTargetAtTime(0,ac.currentTime,.2);w.s.stop(ac.currentTime+1)}catch(e){}}
-function ambLoop(){clearTimeout(RG.tm);if(!ambOn()){windOff();return}windOn();try{ambEvent()}catch(e){}RG.tm=setTimeout(ambLoop,1800+Math.random()*6500)}
+function ambLoop(){clearTimeout(RG.tm);if(!ambOn()){windOff();return}windOn();try{ambEvent()}catch(e){}RG.tm=setTimeout(ambLoop,1200+Math.random()*4200)}
 // seri ve komutlar
 const sleep=(ms,tok)=>new Promise((res,rej)=>setTimeout(()=>tok===serTok?res():rej("stop"),ms));
 function serStop(msg){serTok++;RG.ser=null;try{speechSynthesis.cancel()}catch(e){}if(msg)banner(msg,false,2200)}
 async function serRun(n){if(!RG.master){banner("Önce \"Atış alanı\" düğmesini aç.",false,2200);return}if(!started){banner("Önce sensörleri başlat.",false,2200);return}
 flush();const tok=++serTok;RG.ser={n,shots:0,state:"prep",early:0};
-try{say("Atıcılar atış hattına.",{urgent:true});await sleep(2800,tok);say("Silahlarınızı doldurun.");await sleep(3200,tok);say("Hedeflere dikkat.");await sleep(2200,tok);say("Hazır.");await sleep(1400+Math.random()*2600,tok);
-RG.ser.state="fire";RG.ser.t0=now();whistle();say("Ateş!",{fire:true,urgent:true,ms:2000});
+try{say("Atış hattına!",{urgent:true,fire:true,ms:2200});await sleep(2600,tok);
+say("Şarjör tak!",{fire:true,ms:2200});setTimeout(()=>{if(tok===serTok)sndMag()},1300);await sleep(3400,tok);
+say("Kapak takımını çek, bırak!",{fire:true,ms:2600});setTimeout(()=>{if(tok===serTok)sndRack()},1900);await sleep(4300,tok);
+say("Hedeflere dikkat!",{fire:true,ms:1800});await sleep(2000+Math.random()*2600,tok);
+RG.ser.state="fire";RG.ser.t0=now();whistle();say("Atış serbest!",{fire:true,urgent:true,ms:2200});
 while(RG.ser.shots<n&&now()-RG.ser.t0<n*16+12)await sleep(250,tok);
 RG.ser.state="cease";whistle();say("Ateşi kes!",{fire:true,urgent:true,ms:2200});await sleep(2600,tok);
-say("Silahlarınızı boşaltın. Şarjörleri çıkarın.");await sleep(4200,tok);say("Namluyu kontrol edin. Silah boş mu?");await sleep(4200,tok);
-say("Silahlar boş. Emniyete alın, kılıfa koyun.");await sleep(4200,tok);const sh=RG.ser.shots,er=RG.ser.early;
-say("Hat boş. Hedeflere gidilebilir.");await sleep(2800,tok);RG.ser=null;
+say("Şarjörü çıkar!",{fire:true,ms:2000});setTimeout(()=>{if(tok===serTok)sndMag()},800);await sleep(3000,tok);
+say("Kapak takımını çek, kontrol et!",{fire:true,ms:2600});setTimeout(()=>{if(tok===serTok)sndRack()},1900);await sleep(4400,tok);
+say("Kapak takımını bırak, emniyete al!",{fire:true,ms:2600});await sleep(3400,tok);const sh=RG.ser.shots,er=RG.ser.early;
+say("Hat boş! Hedeflere gidilebilir.",{fire:true,ms:2400});await sleep(2800,tok);RG.ser=null;
 const L=$("last");L.className="";L.textContent="Seri bitti: "+sh+" atış"+(er?", "+er+" erken tetik denemesi (komut verilmeden)":"")+". Sonuçlar oturum özetinde."}catch(e){}}
 // komut verilmeden tetik çekilemez
-function rgBlock(){const s=RG.ser;if(!s||!RG.master)return false;if(s.state==="fire")return false;s.early++;const L=$("last");L.className="";L.textContent=s.state==="prep"?"Ateş komutu yok. Amirin \"Ateş!\" komutunu bekle; erken tetik çekilmez.":"Ateşi kes komutu verildi. Tetiğe dokunma.";return true}
+function rgBlock(){const s=RG.ser;if(!s||!RG.master)return false;if(s.state==="fire")return false;s.early++;const L=$("last");L.className="";L.textContent=s.state==="prep"?"Ateş komutu yok. Amirin \"Atış serbest!\" komutunu bekle; erken tetik çekilmez.":"Ateşi kes komutu verildi. Tetiğe dokunma.";return true}
 function rgShot(){const s=RG.ser;if(s&&s.state==="fire")s.shots++}
 function sound(){const m=+$("snd").value;if(!m||!ac)return;try{if(ac.state==="suspended")ac.resume();const c=ac.currentTime+.005;
 if(m==1){const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.setValueAtTime(1800,c);g.gain.setValueAtTime(.25,c);g.gain.exponentialRampToValueAtTime(.001,c+.04);o.connect(g);g.connect(ac.destination);o.start(c);o.stop(c+.05)}
-else{shot(c,.9,20000);shot(c+2*(D()+4)/343,Math.max(.07,.3-D()/400),900)}}catch(e){}}
+else{shot(c,.8,20000,{mech:true,wet:.6});shot(c+2*(D()+4)/343,Math.max(.07,.3-D()/400),900,{wet:1})}}catch(e){}}
 function down(e){if(e){e.preventDefault()}if(!started){start();return}if(pend){if(pend.phase==="call")return;pend=null}if(cycOn()&&gun.st!=="up"){if(gun.st==="down")raise();return}if(pressing)return;if(rgBlock())return;pressing=true;press={t0:now(),p:0,brk:.85+Math.random()*.13};if(sim)press.j=.5+Math.random()}
 function up(){if(!pressing)return;pressing=false;const held=now()-press.t0;if(press.p<press.brk){if(held<.2)fire(1);else{$("last").className="";$("last").textContent="Tetik bırakıldı, atış kırılmadı. Basıncı kesmeden sürdür; kırılma anı sürpriz olmalı.";press.p=0}}}
 const tb=$("trig");tb.addEventListener("pointerdown",down);tb.addEventListener("pointerup",up);tb.addEventListener("pointercancel",up);tb.addEventListener("pointerleave",up);tb.addEventListener("contextmenu",e=>e.preventDefault());
@@ -391,7 +417,7 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 GUNS.forEach((g,i)=>$("gun").add(new Option(g.n,i)));
 rgUI();$("rgb").onclick=()=>{RG.master=!RG.master;rgSave();rgUI();if(!RG.master){serStop();try{speechSynthesis.cancel()}catch(e){}$("cmd").className="";windOff();clearTimeout(RG.tm)}else ambLoop()};
 $("rgamb").onchange=()=>{RG.amb=$("rgamb").value==="1";rgSave();ambLoop()};$("rgvoice").onchange=()=>{RG.voice=$("rgvoice").value==="1";rgSave();if(!RG.voice)try{speechSynthesis.cancel()}catch(e){}};
-$("rglvl").onchange=()=>{RG.lvl=+$("rglvl").value;rgSave()};$("rgs").onclick=()=>serRun(+$("rgn").value);$("rgx").onclick=()=>{serStop("Seri durduruldu.")};
+$("rglvl").onchange=()=>{RG.lvl=+$("rglvl").value;rgSave()};$("rgtone").onchange=()=>{rgSave()};$("rgs").onclick=()=>serRun(+$("rgn").value);$("rgx").onclick=()=>{serStop("Seri durduruldu.")};
 {const c=$("gd");let dr=null;c.addEventListener("pointerdown",e=>{if(!GN().m3d)return;dr=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
 c.addEventListener("pointermove",e=>{if(!dr)return;dv.yaw+=(e.clientX-dr[0])*.01;dv.pit=Math.max(-1.4,Math.min(1.4,dv.pit+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];detail()});
 const up=()=>{dr=null};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
