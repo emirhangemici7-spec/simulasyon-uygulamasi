@@ -67,3 +67,12 @@ Telefonu ya da tableti tabanca gibi tutarak nişan ve tetik kontrolü çalışı
 - **Seri atış komutları:** "Atış hattına!" → "Şarjör tak!" → "Kapak takımını çek, bırak!" → "Hedeflere dikkat!" → "Atış serbest!" → "Ateşi kes!" → "Şarjörü çıkar!" → "Kapak takımını çek, kontrol et!" → "Kapak takımını bırak, emniyete al!" → "Hat boş!". Şarjör ve kapak takımı için ses efekti de çalar. "Atış serbest!" gelmeden tetik çekilemez.
 - **Komut sesi:** Cihazın Türkçe ses motoru kısa, sert ve kalın perdeyle okur. Ses motorunun erkek sesi yoksa ya da ses motoru yoksa komut yalnız yazı görünür.
 - Ana ekrandaki **Atış alanı: Açık/Kapalı** düğmesi hepsini kapatır, ayarın kalıcıdır. Ayarlar altında ortam sesi, sesli komut, komut sesi ve seviye ayrıca seçilebilir.
+
+## Nefes döngüsü ve 10 saniye kuralı
+- Tabanca kalkınca 5 sn'lik döngü başlar: nefes al (1,5 sn) → nefes ver (2,1 sn) → doğal duraklama (1,4 sn). Her evrede ses çalar.
+- Tetik, nefes verildikten sonra doğal duraklamada ezilmelidir; nefes alırken ya da bitmeden kırılan atış geri bildirimde uyarılır.
+- Tabanca kalktıktan 10 sn içinde atış yapılmazsa tabanca otomatik indirilir.
+- Ayarlardaki "Nefes sesi ve döngüsü" ile kapatılabilir.
+
+## Rival-S nişan görüntüsü
+Kamera tam arkadan, gez-arpacık hattının ekseninde durur; gövde arpacık etrafında döner, bu yüzden hizasızlık bakış açısı değişmeden görülür.
