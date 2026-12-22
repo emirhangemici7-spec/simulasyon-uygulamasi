@@ -55,6 +55,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 <h2>Namlu izi</h2>
 <canvas class="plot" id="tr" width="600" height="260" aria-label="Atış öncesi ve sonrası nişan hareketi"></canvas>
 <p class="note">Mavi: tetikten önceki 0,6 sn · kırmızı: tetik kırılması ve sonrası 0,1 sn. Ölçek atış mesafesine göre cm.</p>
+<details id="gdet"><summary>Tabanca detayı (arkadan görünüş)</summary><canvas id="gd" style="width:100%;max-width:340px;border-radius:10px;display:block;margin:8px auto"></canvas><p class="note" id="gdd"></p></details>
 <details><summary>Ayarlar</summary><div class="set">
 <label>Tabanca<select id="gun"></select></label>
 <label>Kaldır-indir<select id="cyc"><option value="1" selected>Her atışta</option><option value="0">Kapalı</option></select></label>
@@ -93,10 +94,10 @@ const ro=new ResizeObserver(size);ro.observe(stage);size();
 const D=()=>+$("dist").value,TS=()=>D()>=100?2:1,toCm=a=>Math.tan(a*Math.PI/180)*D()*100;
 // Temsili değerler: lsr = nişan hattı uzunluğu (m), pull = tetik süresi (sn), da = ilk atış çarpanı, rec = geri tepme, nw = gez aralığı, fw = arpacık genişliği
 const GUNS=[
-{n:"Canik TP9 SF Elite",lsr:.165,pull:.85,da:1,rec:1,nw:9,fw:2.5,col:"#17191a",d:"Dengeli platform, temiz tetik."},
-{n:"Canik METE SFT",lsr:.165,pull:.78,da:1,rec:.9,nw:9,fw:2.3,col:"#1b1d1e",d:"Hafif düz tetik; hassas atışa uygun."},
-{n:"Sarsılmaz SAR9",lsr:.16,pull:.95,da:1,rec:1.05,nw:10,fw:2.6,col:"#1f2122",d:"Standart gövde; tetik yolu biraz uzun."},
-{n:"Sarsılmaz Kılınç 2000",lsr:.17,pull:.9,da:1.4,rec:.85,nw:9.5,fw:2.5,col:"#2a2d30",d:"Metal gövde, DA/SA; ilk atışta ağır çift hareket tetik."}];
+{n:"Canik TP9 SF Elite",sty:"tp9",lsr:.165,pull:.85,da:1,rec:1,nw:9,fw:2.5,col:"#17191a",sl:"#3b4044",fd:"#46e08c",rd:0,d:"Siyah (blackout) U gez, fiber optik arpacık; kapalı striker kapağı arka kapak olarak görünür; arka tırtıllar var."},
+{n:"Canik METE SFT",sty:"mete",lsr:.165,pull:.78,da:1,rec:.9,nw:9,fw:2.3,col:"#1b1d1e",sl:"#25282a",fd:"#f4f4f4",rd:1,d:"3 beyaz noktalı nişangâh, rüzgârlık ayarlı gez; optik hazır kızak, arka tırtıl ve arka uç kapağı; geniş beavertail."},
+{n:"Sarsılmaz SAR9",sty:"sar9",lsr:.16,pull:.95,da:1,rec:1.05,nw:10,fw:2.6,col:"#1f2122",sl:"#2c3033",fd:"#f4f4f4",rd:1,d:"Gezin altında polimer arka kapak (slide plate); düşük profilli dovetail gez iki beyaz noktalı, rüzgârlık ayarlı; kızak kare, ön ucu pahlı."},
+{n:"Sarsılmaz Kılınç 2000",sty:"k2000",lsr:.17,pull:.9,da:1.4,rec:.85,nw:9.5,fw:2.5,col:"#2a2d30",sl:"#2f3336",fd:"#f4f4f4",rd:1,d:"Tamamı çelik, açıkta horoz (çekiç); DA/SA. Dovetail beyaz noktalı kare gez, sökülebilir arpacık, arkada eğik tırtıllar. İlk atışta horoz yatık (ağır tetik), sonra kurulu."}];
 const GN=()=>GUNS[+$("gun").value||0],cycOn=()=>$("cyc").value==="1"&&mode=="v";
 const ease=u=>1-Math.pow(1-u,3),easeIO=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 function raise(){gun.st="raise";gun.t0=now();gun.first=true}
@@ -205,22 +206,61 @@ g.fillStyle="#e8ece9";g.fillText("Stabilite "+T.s+"/100",12,22);g.fillStyle="#97
 function target(cx,cy,pc,ts){const pr=pc*ts;for(let i=1;i<=10;i++){const rr=(11-i)*2.5*pr;x.beginPath();x.arc(cx,cy,rr,0,7);x.fillStyle=i>=7?"#151515":"#efeadf";x.fill();x.strokeStyle=i>=7?"#efeadf":"#151515";x.lineWidth=Math.max(.6,pr*.12);x.stroke()}
 x.beginPath();x.arc(cx,cy,1.25*pr,0,7);x.stroke();
 shots.forEach((s,i)=>{if(s.d!==D())return;x.beginPath();x.arc(cx+s.x*pc,cy+s.y*pc,Math.max(2.5,.45*pc),0,7);x.fillStyle=s.dg?"#f07a3e":"#5fbf8a";x.fill();if(i==shots.length-1){x.strokeStyle="#fff";x.lineWidth=1.5;x.stroke();if(s.call){const px=cx+s.call.x*pc,py=cy+s.call.y*pc,rr=Math.max(5,.9*pc);x.save();x.strokeStyle="#52d6ff";x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.moveTo(px,py);x.lineTo(cx+s.x*pc,cy+s.y*pc);x.stroke();x.setLineDash([]);x.beginPath();x.arc(px,py,rr,0,7);x.stroke();x.restore()}}})}
+function sightPath(x,rx,ry,rb,nw,hh,nd,u){x.beginPath();x.moveTo(rx-rb,ry+hh);x.lineTo(rx-rb,ry);x.lineTo(rx-nw,ry);
+if(u){x.lineTo(rx-nw,ry+nd-nw);x.arc(rx,ry+nd-nw,nw,Math.PI,0,true)}else{x.lineTo(rx-nw,ry+nd);x.lineTo(rx+nw,ry+nd)}
+x.lineTo(rx+nw,ry);x.lineTo(rx+rb,ry);x.lineTo(rx+rb,ry+hh);x.closePath()}
+function drawPistol(x,fx,fy,rx,ry,s,G,hup,nw){const rb=24*s,hh=16*s,nd=11*s,sw=30*s,bs=ry+hh,fh=12*s,fb=fy+fh,fw=G.fw*s;nw=nw==null?G.nw*s:nw;
+const k=G.sty==="k2000",tp=G.sty==="tp9",top=k?19*s:sw*.8;
+// kabza ve arka sırt
+let g=x.createLinearGradient(0,bs+40*s,0,bs+300*s);g.addColorStop(0,"#0d0e0f");g.addColorStop(1,"#26292b");x.fillStyle=g;
+x.beginPath();x.moveTo(rx-26*s,bs+56*s);x.lineTo(rx+26*s,bs+56*s);x.lineTo(rx+34*s,bs+400*s);x.lineTo(rx-34*s,bs+400*s);x.closePath();x.fill();
+// kuyruk (beavertail / çelik çerçeve)
+x.fillStyle=k?"#3a3e42":"#15171a";x.beginPath();x.moveTo(rx-sw+4*s,bs+44*s);x.lineTo(rx+sw-4*s,bs+44*s);x.lineTo(rx+26*s,bs+62*s);x.lineTo(rx-26*s,bs+62*s);x.closePath();x.fill();
+if(G.sty==="mete"){x.beginPath();x.moveTo(rx-sw-6*s,bs+40*s);x.quadraticCurveTo(rx,bs+34*s,rx+sw+6*s,bs+40*s);x.lineTo(rx+sw-4*s,bs+50*s);x.lineTo(rx-sw+4*s,bs+50*s);x.closePath();x.fill()}
+// kızak üstü (gezden arpacığa)
+x.fillStyle=G.sl;x.beginPath();x.moveTo(fx-10*s,fb);x.lineTo(fx+10*s,fb);x.lineTo(rx+top,bs);x.lineTo(rx-top,bs);x.closePath();x.fill();
+x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=1;x.stroke();
+if(k){x.fillStyle="rgba(0,0,0,.35)";[[-1],[1]].forEach(([d])=>{x.beginPath();x.moveTo(fx+d*10*s,fb);x.lineTo(rx+d*top,bs);x.lineTo(rx+d*sw,bs);x.lineTo(fx+d*17*s,fb);x.closePath();x.fill()})}
+// kızak arka yüzü
+x.fillStyle=G.sl;x.fillRect(rx-sw,bs,2*sw,44*s);x.strokeStyle="rgba(255,255,255,.2)";x.strokeRect(rx-sw,bs,2*sw,44*s);
+x.strokeStyle="rgba(0,0,0,.5)";x.lineWidth=Math.max(1,s*.7);for(let i=0;i<4;i++){const xx=rx-sw+(3+i*2.6)*s;x.beginPath();x.moveTo(xx,bs+3*s);x.lineTo(xx,bs+41*s);x.moveTo(2*rx-xx,bs+3*s);x.lineTo(2*rx-xx,bs+41*s);x.stroke()}
+// arka kapak
+const cy=bs+22*s;
+if(G.sty==="tp9"){x.fillStyle="#0e0f10";x.beginPath();x.roundRect(rx-17*s,bs+6*s,34*s,34*s,3*s);x.fill();x.strokeStyle="rgba(255,255,255,.25)";x.stroke();x.fillStyle="#d8402a";x.fillRect(rx-3*s,bs+10*s,6*s,3*s);x.fillStyle="#222";x.beginPath();x.arc(rx,cy+3*s,3.2*s,0,7);x.fill()}
+else if(G.sty==="mete"){x.fillStyle="#101112";x.beginPath();x.roundRect(rx-16*s,bs+6*s,32*s,34*s,2*s);x.fill();x.strokeStyle="rgba(255,255,255,.25)";x.stroke();x.fillStyle="#2b2e30";x.fillRect(rx-12*s,bs+10*s,24*s,4*s);x.fillStyle="#222";x.beginPath();x.arc(rx,cy+4*s,3*s,0,7);x.fill()}
+else if(G.sty==="sar9"){x.fillStyle="#17181a";x.fillRect(rx-18*s,bs+4*s,36*s,36*s);x.strokeStyle="rgba(255,255,255,.28)";x.strokeRect(rx-18*s,bs+4*s,36*s,36*s);x.fillStyle="#2a2c2e";x.beginPath();x.arc(rx-12*s,bs+10*s,1.8*s,0,7);x.arc(rx+12*s,bs+10*s,1.8*s,0,7);x.fill();x.fillStyle="#050505";x.beginPath();x.arc(rx,cy+4*s,3*s,0,7);x.fill()}
+else{x.fillStyle="#050505";x.beginPath();x.roundRect(rx-12*s,bs,24*s,28*s,3*s);x.fill();
+const ht=hup?bs+2*s:bs+14*s;x.fillStyle="#7a8085";x.beginPath();x.roundRect(rx-7*s,ht,14*s,34*s-(ht-bs),2*s);x.fill();
+x.strokeStyle="rgba(0,0,0,.6)";for(let i=0;i<4;i++){x.beginPath();x.moveTo(rx-6*s,ht+(2+i*2.4)*s);x.lineTo(rx+6*s,ht+(2+i*2.4)*s);x.stroke()}
+x.fillStyle="#050505";x.beginPath();x.arc(rx,bs+36*s,2.6*s,0,7);x.fill();
+x.fillStyle="#1a1c1e";x.beginPath();x.ellipse(rx-sw-4*s,bs+54*s,8*s,4.5*s,0,0,7);x.fill();x.strokeStyle="rgba(255,255,255,.25)";x.stroke()}
+// gez
+x.fillStyle="#0b0b0b";sightPath(x,rx,ry,rb,nw,hh,nd,tp);x.fill();x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=1;x.stroke();
+if(G.rd){x.fillStyle="#fff";[-1,1].forEach(d=>{x.beginPath();x.arc(rx+d*(rb+nw)/2,ry+7*s,2.2*s,0,7);x.fill()})}
+// arpacık
+x.fillStyle="#0b0b0b";x.fillRect(fx-fw,fy,2*fw,fh);x.strokeStyle="rgba(255,255,255,.35)";x.strokeRect(fx-fw,fy,2*fw,fh);
+x.fillStyle=G.fd;x.beginPath();x.arc(fx,fy+4*s,2.2*s,0,7);x.fill()}
 function drawGun(cx,cy,K,ax,ay){const G=GN(),s=Math.min(W,H)/360,on=+$("sm").value,vs=+$("vs").value,e=gun.lift;
 const fx=cx+ax*K,fy=cy-ay*K,rx=fx+(on?rho.x*vs*K:0),ry=fy-(on?rho.y*vs*K:0);
-if(e>.001){const fw=G.fw*s,nw=G.nw*s,rb=44*s,fb=fy+40*s,rbse=ry+58*s;
-x.save();x.translate(cx,H);x.rotate((1-e)*.16);x.translate(-cx,-H+(1-e)*H*.95);
-let g=x.createLinearGradient(0,rbse,0,rbse+H);g.addColorStop(0,"#0d0e0f");g.addColorStop(1,"#26292b");x.fillStyle=g;
-x.beginPath();x.moveTo(rx-rb,rbse);x.lineTo(rx+rb,rbse);x.lineTo(rx+rb+70*s,rbse+H);x.lineTo(rx-rb-70*s,rbse+H);x.closePath();x.fill();
-x.fillStyle=G.col;x.beginPath();x.moveTo(fx-9*s,fb);x.lineTo(fx+9*s,fb);x.lineTo(rx+rb,rbse);x.lineTo(rx-rb,rbse);x.closePath();x.fill();
-x.strokeStyle="rgba(255,255,255,.16)";x.lineWidth=1;x.stroke();x.beginPath();x.moveTo(fx,fb);x.lineTo(rx,rbse);x.stroke();
-x.fillStyle="#0b0b0b";x.strokeStyle="rgba(255,255,255,.35)";
-x.fillRect(rx-rb,ry,rb-nw,58*s);x.fillRect(rx+nw,ry,rb-nw,58*s);x.strokeRect(rx-rb,ry,rb-nw,58*s);x.strokeRect(rx+nw,ry,rb-nw,58*s);
-x.fillRect(fx-fw,fy,2*fw,40*s);x.strokeRect(fx-fw,fy,2*fw,40*s);
-x.fillStyle="#fff";[[fx,fy+8*s],[rx-(rb+nw)/2,ry+8*s],[rx+(rb+nw)/2,ry+8*s]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.2*s,0,7);x.fill()});
+if(e>.001){x.save();x.translate(cx,H);x.rotate((1-e)*.16);x.translate(-cx,-H+(1-e)*H*.95);
+drawPistol(x,fx,fy,rx,ry,s,G,!gun.first||gun.st==="hold");
 if(on&&Math.hypot(rx-fx,ry-fy)>2){x.strokeStyle="rgba(240,122,62,.95)";x.fillStyle="rgba(240,122,62,.95)";x.lineWidth=2;x.beginPath();x.moveTo(rx,ry-7*s);x.lineTo(fx,fy-7*s);x.stroke();[[rx,ry-7*s],[fx,fy-7*s]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.5,0,7);x.fill()})}
 x.restore()}
 x.fillStyle="rgba(255,255,255,.85)";x.font="12px system-ui";x.textAlign="right";x.fillText(G.n,W-10,18);x.textAlign="start";
 if(cycOn()&&gun.st==="down"){x.fillStyle="rgba(255,255,255,.92)";x.font="600 15px system-ui";x.textAlign="center";x.fillText("Tabancayı kaldırmak için tetik düğmesine dokun",W/2,H-16);x.textAlign="start"}}
+function detail(){const c=$("gd");if(!c)return;const G=GN(),g=c.getContext("2d"),w=c.width=340,hh=c.height=300,s=1.55,cx=w/2,ry=62;
+g.fillStyle="#1a1e20";g.fillRect(0,0,w,hh);
+drawPistol(g,cx,ry,cx,ry,s,G,true,G.nw*s*1.1);
+g.font="12px system-ui";g.fillStyle="#e8e8e8";g.strokeStyle="rgba(240,122,62,.9)";g.lineWidth=1;
+const L=(t,px,py,tx,ty,al)=>{const tw=g.measureText(t).width,ex=al==="left"?tx+tw+6:tx-tw-6;g.beginPath();g.moveTo(px,py);g.lineTo(ex,ty);g.stroke();g.textAlign=al;g.fillText(t,tx,ty+4)};
+const bs=ry+16*s;
+L("Gez (arka)",cx-24*s,ry+4*s,60,ry-14,"left");
+L("Arpacık (ön)",cx,ry+2*s,w-8,ry-26,"right");
+L(G.sty==="k2000"?"Horoz (çekiç) · arka yüz":"Arka kapak",cx+14*s,bs+22*s,w-8,bs+22*s-14,"right");
+L("Kızak arka yüzü",cx-30*s,bs+30*s,8,bs+88,"left");
+if(G.sty==="k2000")L("Elle emniyet",cx-38*s,bs+54*s,8,bs+118,"left");
+else L("Kabza / beavertail",cx-24*s,bs+52*s,8,bs+118,"left");
+g.textAlign="start"}
 function scene3d(ox,oy,K,D0){const R=180/Math.PI,EYE=1.5,TZ=1.2,LW=1.2,WW=2.8,dz=Math.atan((EYE-TZ)/D0)*R,yh=oy-dz*K,df=D0+4,dn=3;
 const P=(w,z,d)=>[ox+Math.atan(w/d)*R*K,oy+(Math.atan((EYE-z)/d)*R-dz)*K];
 const poly=(pts,col)=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=col;x.fill()};
@@ -269,7 +309,7 @@ $("inst").onclick=async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}ca
 addEventListener("appinstalled",()=>{$("inst").hidden=true});
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 GUNS.forEach((g,i)=>$("gun").add(new Option(g.n,i)));
-$("gun").onchange=()=>{gun.first=true};$("cyc").onchange=cycSet;cycSet();
+$("gun").onchange=()=>{gun.first=true;detail();$("gdd").textContent=GN().d};$("gdet").addEventListener("toggle",()=>{detail();$("gdd").textContent=GN().d});detail();$("gdd").textContent=GN().d;$("cyc").onchange=cycSet;cycSet();
 hist();trace();requestAnimationFrame(loop);
 }
 </script></body></html>
