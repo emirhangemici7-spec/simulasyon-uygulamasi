@@ -44,6 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 <div id="stage"><video id="cam" playsinline muted autoplay></video><canvas id="cv" aria-label="Nişan görüntüsü"></canvas>
 <div id="start"><h2 style="margin:0">Telefonu tabanca gibi tut</h2><p>Kollarını uzat, ekran sana dönük olsun. Nişangâhı hedefin ortasına getirip tetik düğmesine basılı tut; atış kendiliğinden kırılsın. Telefon, tetik anındaki el hareketini ölçer.</p><button id="go">Sensörleri başlat</button><p id="startMsg" style="font-size:13px"></p></div></div>
 <div class="bar"><span>El titremesi</span><div class="meter"><i id="mt"></i></div><span id="mtv" style="min-width:64px;text-align:right">–</span></div>
+<div class="bar"><span>Hiza sapması</span><div class="meter"><i id="ml"></i></div><span id="mlv" style="min-width:64px;text-align:right">–</span></div>
 <button id="trig" aria-label="Tetik: basılı tut"><i id="tp"></i><span id="tl">Tetik (basılı tut)</span></button>
 <div class="row"><button id="cal">Merkezle</button><button id="clr">Hedefi temizle</button><button id="callb" aria-pressed="false">Atış tahmini: Kapalı</button></div>
 <p class="note" id="sens">Sensör: başlatılmadı.</p>
@@ -55,6 +56,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 <canvas class="plot" id="tr" width="600" height="260" aria-label="Atış öncesi ve sonrası nişan hareketi"></canvas>
 <p class="note">Mavi: tetikten önceki 0,6 sn · kırmızı: tetik kırılması ve sonrası 0,1 sn. Ölçek atış mesafesine göre cm.</p>
 <details><summary>Ayarlar</summary><div class="set">
+<label>Tabanca<select id="gun"></select></label>
+<label>Kaldır-indir<select id="cyc"><option value="1" selected>Her atışta</option><option value="0">Kapalı</option></select></label>
+<label>Gez-arpacık hareketi<select id="sm"><option value="1" selected>Açık</option><option value="0">Kapalı</option></select></label>
+<label>Görsel büyütme<select id="vs"><option value="4">×4</option><option value="10" selected>×10</option><option value="20">×20</option></select></label>
 <label>Mesafe (m)<select id="dist"><option selected>25</option><option>50</option><option>100</option></select></label>
 <label>Hassasiyet<select id="gain"><option value=".2">Çok düşük</option><option value=".35" selected>Düşük</option><option value=".5">Orta</option><option value=".75">Yüksek</option><option value="1">Gerçek (1:1)</option></select></label>
 <label>Görüş alanı<select id="fov"><option value="4.5">Dar (yakın)</option><option value="8" selected>Orta</option><option value="14">Geniş (derinlik)</option></select></label>
@@ -63,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 <label>Ses<select id="snd"><option value="2" selected>Atış sesi</option><option value="1">Tetik klik</option><option value="0">Kapalı</option></select></label>
 <label class="chk"><input type="checkbox" id="ix">Yatay ters</label><label class="chk"><input type="checkbox" id="iy">Dikey ters</label>
 <button id="inst" hidden style="grid-column:1/-1">Uygulamayı ana ekrana yükle</button>
-</div><p class="note">Telefonu sağa çevirince hedef sola kaymıyorsa ilgili "ters" kutusunu işaretle. Bluetooth selfie kumandası da tetik olarak çalışır. Hassasiyet, telefonun hareketinin nişana ne kadarının yansıyacağını belirler; "Gerçek" 1:1 çalışır. Görüş alanı genişledikçe poligonun derinliği daha çok görünür ama hedef küçülür. 100 m'de hedef 100 cm'dir.</p><p class="note"><b>Atış tahmini:</b> Açıkken atıştan sonra sonuç gizlenir; büyütülmüş hedefe dokunarak mermiyi nereye gitti sandığını işaretlersin, sonra gerçek isabetle farkı (cm) görürsün. Nişan resmini okuma becerisini ölçer.</p><p class="note"><b>Takip puanı:</b> Atıştan sonraki yarım saniyede nişanı ne kadar tuttuğunu ölçer (erken indirme, yukarı kaçma, yana kayma, titreme).</p><p class="note"><b>Tam ekran uygulama:</b> iPad/iPhone'da Safari'de Paylaş > Ana Ekrana Ekle; Android'de Chrome'da menü > Uygulamayı yükle (ya da yukarıdaki düğme). Yüklenince adres çubuğu olmadan açılır ve internetsiz de çalışır.</p></details>
+</div><p class="note">Telefonu sağa çevirince hedef sola kaymıyorsa ilgili "ters" kutusunu işaretle. Bluetooth selfie kumandası da tetik olarak çalışır. Hassasiyet, telefonun hareketinin nişana ne kadarının yansıyacağını belirler; "Gerçek" 1:1 çalışır. Görüş alanı genişledikçe poligonun derinliği daha çok görünür ama hedef küçülür. 100 m'de hedef 100 cm'dir.</p><p class="note"><b>Tabancalar:</b> Canik TP9 SF Elite, Canik METE SFT, Sarsılmaz SAR9 ve Sarsılmaz Kılınç 2000 seçilebilir. Her modelin gez-arpacık mesafesi (nişan hattı uzunluğu), tetik yolu ve geri tepmesi farklıdır; değerler temsilidir, üreticinin teknik verisi değildir. Kılınç 2000'de her kaldırışın ilk atışı çift hareketli (ağır) tetikle başlar.</p><p class="note"><b>Kaldır-indir:</b> Tabanca aşağıda başlar. Tetik düğmesine dokununca kalkar, nişan oturur, tetiği çekersin; atıştan sonra takip süresi boyunca nişanı tutar, sonra iner ve bir sonraki atış için yeniden kaldırman gerekir.</p><p class="note"><b>Gez-arpacık hareketi:</b> Hedef sabit durur; tabanca el hareketiyle kayar. Gez (arka) ile arpacık (ön) farklı uzaklıklarda olduğu için aynı hareketten farklı etkilenir: telefonun dönmesi arpacığı gezden daha çok oynatır, telefonun öteleme hareketi (ivmeölçer) ise gözün yakınındaki gezi daha çok. İkisinin arasındaki fark hiza hatasıdır ve vuruşu gerçekten kaydırır. "Görsel büyütme" yalnızca çizimi büyütür, vuruş hesabını değiştirmez.</p><p class="note"><b>Atış tahmini:</b> Açıkken atıştan sonra sonuç gizlenir; büyütülmüş hedefe dokunarak mermiyi nereye gitti sandığını işaretlersin, sonra gerçek isabetle farkı (cm) görürsün. Nişan resmini okuma becerisini ölçer.</p><p class="note"><b>Takip puanı:</b> Atıştan sonraki yarım saniyede nişanı ne kadar tuttuğunu ölçer (erken indirme, yukarı kaçma, yana kayma, titreme).</p><p class="note"><b>Tam ekran uygulama:</b> iPad/iPhone'da Safari'de Paylaş > Ana Ekrana Ekle; Android'de Chrome'da menü > Uygulamayı yükle (ya da yukarıdaki düğme). Yüklenince adres çubuğu olmadan açılır ve internetsiz de çalışır.</p></details>
 <h2>Oturumlar</h2>
 <table><thead><tr><th>Tarih</th><th>Atış</th><th>Ort.</th><th>Stabilite</th><th>Takip</th></tr></thead><tbody id="hist"></tbody></table>
 <p class="note">Sonuçlar yalnızca bu cihazda saklanır.</p>
@@ -81,17 +86,45 @@ const DIAG=[
 {n:"Aşağı: geri tepme beklentisi",a:"Atış anında namluyu bastırıyorsun. Gözünü arpacıkta tut, atıştan sonra da nişanı bırakma."},
 {n:"Sağ aşağı: bileği indirme",a:"Tetikle birlikte bileği aşağı kırıyorsun. Kavrayışı ve bileği sabit tut."}];
 let W=0,H=0,dpr=1,mode="v",started=false,sim=true,gotSensor=false,lastM=0,hz=0,hzN=0,hzT=0;
-let aim={x:0,y:0},kick={x:0,y:0},buf=[],shots=[],session=[],pressing=false,press={t0:0,p:0,brk:.9},tNow=0,lastTr=null,camStream=null,wl=null,pend=null,view={tx:0,ty:0,pc:1},callOn=false,simDrop=null;
+let aim={x:0,y:0},kick={x:0,y:0},buf=[],shots=[],session=[],pressing=false,press={t0:0,p:0,brk:.9},tNow=0,lastTr=null,camStream=null,wl=null,pend=null,view={tx:0,ty:0,pc:1},callOn=false,simDrop=null,gun={st:"down",t0:0,lift:0,first:true},trn={x:0,y:0},vel={x:0,y:0},slow={x:0,y:0},rho={x:0,y:0};
 const now=()=>performance.now()/1000;
 function size(){dpr=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 const D=()=>+$("dist").value,TS=()=>D()>=100?2:1,toCm=a=>Math.tan(a*Math.PI/180)*D()*100;
-function setMode(m){flush();mode=m;$("mV").setAttribute("aria-pressed",m=="v");$("mC").setAttribute("aria-pressed",m=="c");$("cam").style.display=m=="c"?"block":"none";if(m=="c")cam()}
+// Temsili değerler: lsr = nişan hattı uzunluğu (m), pull = tetik süresi (sn), da = ilk atış çarpanı, rec = geri tepme, nw = gez aralığı, fw = arpacık genişliği
+const GUNS=[
+{n:"Canik TP9 SF Elite",lsr:.165,pull:.85,da:1,rec:1,nw:9,fw:2.5,col:"#17191a",d:"Dengeli platform, temiz tetik."},
+{n:"Canik METE SFT",lsr:.165,pull:.78,da:1,rec:.9,nw:9,fw:2.3,col:"#1b1d1e",d:"Hafif düz tetik; hassas atışa uygun."},
+{n:"Sarsılmaz SAR9",lsr:.16,pull:.95,da:1,rec:1.05,nw:10,fw:2.6,col:"#1f2122",d:"Standart gövde; tetik yolu biraz uzun."},
+{n:"Sarsılmaz Kılınç 2000",lsr:.17,pull:.9,da:1.4,rec:.85,nw:9.5,fw:2.5,col:"#2a2d30",d:"Metal gövde, DA/SA; ilk atışta ağır çift hareket tetik."}];
+const GN=()=>GUNS[+$("gun").value||0],cycOn=()=>$("cyc").value==="1"&&mode=="v";
+const ease=u=>1-Math.pow(1-u,3),easeIO=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function raise(){gun.st="raise";gun.t0=now();gun.first=true}
+function lowerGun(){gun.st="lower";gun.t0=now()}
+function cycSet(){if(cycOn()){gun.st="down";gun.lift=0;gun.first=true}else{gun.st="up";gun.lift=1}}
+function gunStep(t){if(!cycOn()){gun.st="up";gun.lift=1;return}
+if(gun.st==="raise"){const u=Math.min(1,(t-gun.t0)/.75);gun.lift=ease(u);if(u>=1){gun.st="up";gun.lift=1}}
+else if(gun.st==="lower"){const u=Math.min(1,(t-gun.t0)/.7);gun.lift=1-easeIO(u);if(u>=1){gun.st="down";gun.lift=0}}
+else if(gun.st==="down")gun.lift=0;else gun.lift=1}
+function trigLabel(){if(pend&&pend.phase==="call")return"Önce atışı tahmin et";
+if(cycOn()){if(gun.st==="down")return"Tabancayı kaldır (dokun)";if(gun.st==="raise")return"Kaldırılıyor…";if(gun.st==="hold")return"Nişanı tut…";if(gun.st==="lower")return"İndiriliyor…"}
+return pressing?"Bas… bas…":"Tetik (basılı tut)"}
+// gez ile arpacığın birbirine göre kayması (derece): ρ = gez - arpacık
+function rhoStep(dt,t){const G=GN(),g=+$("gain").value,on=+$("sm").value;
+if(sim){const q=started?1:.6;trn.x=q*.003*(.6*Math.sin(t*4.7+.5)+.4*Math.sin(t*8.3+1.7));trn.y=q*.003*(.6*Math.sin(t*3.9+2.1)+.4*Math.sin(t*9.7+.3))}
+const k=1-Math.exp(-dt/.6);slow.x+=(aim.x-slow.x)*k;slow.y+=(aim.y-slow.y)*k;
+const Dr=.7,Df=Dr+G.lsr,sr=.07,E=.62,sf=sr+G.lsr,k1=57.2958*(1/Dr-1/Df),cr=sf/(E+sf)-sr/(E+sr);
+rho.x=on?.25*g*k1*trn.x-cr*(aim.x-slow.x):0;rho.y=on?.25*g*k1*trn.y-cr*(aim.y-slow.y):0}
+function hizaUI(){const D0=D(),on=+$("sm").value,m=on?.7/GN().lsr*Math.hypot(rho.x,rho.y):0,cm=toCm(m);
+$("mlv").textContent=started&&on?cm.toFixed(1)+" cm":"–";$("ml").style.width=(started&&on?Math.min(100,cm/(.1745*D0)*100):0)+"%";$("ml").style.background=cm<.0524*D0?"#5fbf8a":cm<.105*D0?"#e6b93e":"#e0573a"}
+function setMode(m){flush();mode=m;cycSet();$("mV").setAttribute("aria-pressed",m=="v");$("mC").setAttribute("aria-pressed",m=="c");$("cam").style.display=m=="c"?"block":"none";if(m=="c")cam()}
 $("mV").onclick=()=>setMode("v");$("mC").onclick=()=>setMode("c");
 async function cam(){if(camStream)return;try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});$("cam").srcObject=camStream;await $("cam").play()}catch(e){$("sens").textContent="Kamera açılamadı: izin verilmedi ya da sayfa https değil. Sanal görünüm kullanılıyor.";setMode("v")}}
 function onMotion(e){const r=e.rotationRate;if(!r||r.beta==null)return;const t=now();let dt=lastM?t-lastM:.016;lastM=t;if(dt>.1)dt=.016;
 gotSensor=true;sim=false;hzN++;if(t-hzT>1){hz=hzN/(t-hzT);hzN=0;hzT=t}
 const th=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
+const ca=e.acceleration;if(ca&&ca.x!=null&&ca.y!=null){let ah=ca.x*Math.cos(th)+ca.y*Math.sin(th),av=-ca.x*Math.sin(th)+ca.y*Math.cos(th);if($("ix").checked)ah=-ah;if($("iy").checked)av=-av;
+const l1=Math.exp(-dt/.5),l2=Math.exp(-dt/.8),cl=v=>Math.max(-.03,Math.min(.03,v));vel.x=(vel.x+ah*dt)*l1;vel.y=(vel.y+av*dt)*l1;trn.x=cl((trn.x+vel.x*dt)*l2);trn.y=cl((trn.y+vel.y*dt)*l2)}
 let pitch=r.beta*Math.cos(th)-r.gamma*Math.sin(th),yaw=r.beta*Math.sin(th)+r.gamma*Math.cos(th);
 if($("ix").checked)yaw=-yaw;if($("iy").checked)pitch=-pitch;
 const g=+$("gain").value;aim.x+=-yaw*dt*g;aim.y+=pitch*dt*g;const lk=+$("leak").value;if(lk){aim.x-=aim.x*dt/lk;aim.y-=aim.y*dt/lk}
@@ -117,22 +150,23 @@ function shot(c0,vol,lpf){const out=ac.createGain();out.gain.value=vol;const lp=
 function sound(){const m=+$("snd").value;if(!m||!ac)return;try{if(ac.state==="suspended")ac.resume();const c=ac.currentTime+.005;
 if(m==1){const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.setValueAtTime(1800,c);g.gain.setValueAtTime(.25,c);g.gain.exponentialRampToValueAtTime(.001,c+.04);o.connect(g);g.connect(ac.destination);o.start(c);o.stop(c+.05)}
 else{shot(c,.9,20000);shot(c+2*(D()+4)/343,Math.max(.07,.3-D()/400),900)}}catch(e){}}
-function down(e){if(e){e.preventDefault()}if(!started){start();return}if(pend){if(pend.phase==="call")return;pend=null}if(pressing)return;pressing=true;press={t0:now(),p:0,brk:.85+Math.random()*.13};if(sim)press.j=.5+Math.random()}
+function down(e){if(e){e.preventDefault()}if(!started){start();return}if(pend){if(pend.phase==="call")return;pend=null}if(cycOn()&&gun.st!=="up"){if(gun.st==="down")raise();return}if(pressing)return;pressing=true;press={t0:now(),p:0,brk:.85+Math.random()*.13};if(sim)press.j=.5+Math.random()}
 function up(){if(!pressing)return;pressing=false;const held=now()-press.t0;if(press.p<press.brk){if(held<.2)fire(1);else{$("last").className="";$("last").textContent="Tetik bırakıldı, atış kırılmadı. Basıncı kesmeden sürdür; kırılma anı sürpriz olmalı.";press.p=0}}}
 const tb=$("trig");tb.addEventListener("pointerdown",down);tb.addEventListener("pointerup",up);tb.addEventListener("pointercancel",up);tb.addEventListener("pointerleave",up);tb.addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("keydown",e=>{if(e.repeat||/SELECT|INPUT/.test(e.target.tagName))return;if(["Enter","AudioVolumeUp","AudioVolumeDown","VolumeUp","VolumeDown"].includes(e.key)){e.preventDefault();if(!started)start();else fire(0)}else if(e.code==="Space"){e.preventDefault();down()}});
 addEventListener("keyup",e=>{if(e.code==="Space")up()});
-function fire(jerk){if(pend&&pend.phase==="call")return;pressing=false;const t=now();if(sim&&jerk){const gg=+$("gain").value;kick.x-=.12*$("hand").value*gg;kick.y-=.16*gg}
-press.p=0;if(sim&&Math.random()<.2)simDrop={t0:t};sound();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}const bx=aim.x+kick.x,by=aim.y+kick.y;setTimeout(()=>analyze(t,bx,by,jerk),130)}
+function fire(jerk){if(pend&&pend.phase==="call")return;if(cycOn()&&gun.st!=="up"){if(gun.st==="down")raise();return}pressing=false;const t=now();if(sim&&jerk){const gg=+$("gain").value;kick.x-=.12*$("hand").value*gg*GN().rec;kick.y-=.16*gg*GN().rec}
+press.p=0;if(sim&&Math.random()<.2)simDrop={t0:t};sound();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}const bx0=aim.x+kick.x,by0=aim.y+kick.y,lv=.7/GN().lsr,sx=-lv*rho.x,sy=-lv*rho.y;gun.first=false;setTimeout(()=>analyze(t,bx0+sx,by0+sy,jerk,bx0,by0,sx,sy),130);
+if(cycOn()){gun.st="hold";setTimeout(()=>{if(gun.st==="hold")lowerGun()},950)}}
 const at=t=>{let b=buf[0];for(const q of buf){if(q.t>t)break;b=q}return b||{x:aim.x,y:aim.y}};
-function analyze(tb,bx,by,jerk){const pre=buf.filter(q=>q.t>=tb-.6&&q.t<=tb),post=buf.filter(q=>q.t>tb&&q.t<=tb+.11);
+function analyze(tb,bx,by,jerk,bx0,by0,sx,sy){const pre=buf.filter(q=>q.t>=tb-.6&&q.t<=tb),post=buf.filter(q=>q.t>tb&&q.t<=tb+.11);
 const a0=at(tb-.15),a1=at(tb+.1),dx=a1.x-a0.x,dy=a1.y-a0.y,m=Math.hypot(dx,dy);
 const b0=at(tb-.6),b1=at(tb-.35),base=Math.hypot(b1.x-b0.x,b1.y-b0.y);
 const g=+$("gain").value,hx=toCm(bx),hy=-toCm(by),r=Math.hypot(hx,hy)/TS(),sc=r>25?0:Math.max(0,Math.min(10,11-Math.ceil(Math.max(r,.001)/2.5)));
 const rec=buf.filter(q=>q.t>=tb-.3&&q.t<=tb),sp=rec.length?rec.reduce((a,q)=>a+q.w,0)/rec.length:0;
 const st=Math.max(0,Math.min(100,Math.round(100*Math.exp(-sp/6)-(m/g)*120)));
 let dg=null;if(jerk||m>Math.max(.035*g,base*1.6)){const hand=+$("hand").value,ang=Math.atan2(dy,dx*hand)*180/Math.PI;dg=DIAG[((Math.round(ang/45)%8)+8)%8];if(jerk&&!(dy<0))dg=DIAG[5]}
-const s={x:hx,y:hy,sc,x10:r<=1.25,st,dg,jerk,d:D()},tr={pre,post,bx,by,s:st};setTimeout(()=>followUp(s,tb),680);
+const s={x:hx,y:hy,sc,x10:r<=1.25,st,dg,jerk,d:D(),al:{x:toCm(sx),y:toCm(sy)}},tr={pre,post,bx:bx0,by:by0,s:st};setTimeout(()=>followUp(s,tb),680);
 if(callOn&&mode=="v"){pend={phase:"call",s,tr};const L=$("last");L.className="";L.textContent="Atış kırıldı. Mermi hedefte nereye gitti? Büyütülmüş hedefe dokunarak işaretle.";return}
 commit(s,tr)}
 function commit(s,tr){shots.push(s);session.push(s);lastTr=tr;ui();trace();save()}
@@ -147,6 +181,9 @@ else if(Math.abs(ddx)>.3)fm="Nişan atıştan sonra yana kaydı. Tetik parmağı
 else if(sp>8)fm="Atıştan sonra el titredi ya da gevşedi. Kavrayış basıncını atıştan sonra da sürdür.";
 else fm="Nişanı atıştan sonra da sabit tuttun.";
 s.ft=ft;s.fm=fm;if(shots.includes(s)){ui();save()}}
+function alignMsg(l){const ax=l.al.x,ay=l.al.y,m=Math.hypot(ax,ay);if(m<.0524*l.d)return"";
+if(Math.abs(ax)>=Math.abs(ay))return"Arpacık gezin içinde "+(ax>0?"sağa":"sola")+" kaydı; vuruş yaklaşık "+m.toFixed(1)+" cm "+(ax>0?"sağa":"sola")+" gitti. Arpacığı gezin tam ortasına oturt.";
+return"Arpacığın üstü gezin üstünden "+(ay>0?"yukarıda":"aşağıda")+" kaldı; vuruş yaklaşık "+m.toFixed(1)+" cm "+(ay>0?"yukarı":"aşağı")+" gitti. İkisinin üst kenarını aynı hizaya getir."}
 function callMsg(l){const rg=2.5*(l.d>=100?2:1);return l.ce<=rg?"Nişan resmini doğru okudun.":l.ce<=2*rg?"İyi tahmin; küçük bir sapma var.":"Tahmin uzak kaldı. Tetik kırılırken arpacığın hedefte nerede olduğuna odaklan."}
 function ui(){const n=shots.length;$("sN").textContent=n;$("sA").textContent=n?(shots.reduce((a,b)=>a+b.sc,0)/n).toFixed(1):"–";
 let g=0;for(const a of shots)for(const b of shots)g=Math.max(g,Math.hypot(a.x-b.x,a.y-b.y));$("sG").textContent=n>1?g.toFixed(1):"–";
@@ -156,7 +193,8 @@ const cs=shots.filter(a=>a.ce!=null);$("cst").textContent=cs.length?"Tahmin fark
 const l=shots[n-1],L=$("last");if(!l)return;const pts=mode=="v"?l.sc+(l.x10?" (X)":"")+" puan · ":"";
 L.className=l.dg?"":"good";L.innerHTML="";const b=document.createElement("b");b.textContent=l.dg?l.dg.n:"Temiz tetik";L.append(b," · "+pts+"stabilite "+l.st,document.createElement("br"),l.dg?l.dg.a:"Tetik anında nişan bozulmadı. Bu kontrolü koru.");
 if(l.ft!=null){L.append(document.createElement("br"));const f=document.createElement("b");f.textContent="Takip "+l.ft+"/100: ";L.append(f,l.fm)}
-if(l.ce!=null){L.append(document.createElement("br"));const c=document.createElement("b");c.textContent="Tahmin farkı "+l.ce.toFixed(1)+" cm: ";L.append(c,callMsg(l))}}
+if(l.ce!=null){L.append(document.createElement("br"));const c=document.createElement("b");c.textContent="Tahmin farkı "+l.ce.toFixed(1)+" cm: ";L.append(c,callMsg(l))}
+if(l.al){const am=alignMsg(l);if(am){L.append(document.createElement("br"));const a=document.createElement("b");a.textContent="Gez-arpacık hizası: ";L.append(a,am)}}}
 function trace(){const c=$("tr"),g=c.getContext("2d"),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.strokeStyle="#2e3a35";g.lineWidth=1;g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
 g.fillStyle="#97a69f";g.font="14px system-ui";if(!lastTr){g.fillText("İlk atıştan sonra burada görünür.",16,24);return}
 const T=lastTr,all=T.pre.concat(T.post),ext=Math.max(.5,...all.map(q=>Math.max(Math.abs(toCm(q.x-T.bx)),Math.abs(toCm(q.y-T.by))))),k=Math.min(w,h)*.42/ext;
@@ -167,9 +205,22 @@ g.fillStyle="#e8ece9";g.fillText("Stabilite "+T.s+"/100",12,22);g.fillStyle="#97
 function target(cx,cy,pc,ts){const pr=pc*ts;for(let i=1;i<=10;i++){const rr=(11-i)*2.5*pr;x.beginPath();x.arc(cx,cy,rr,0,7);x.fillStyle=i>=7?"#151515":"#efeadf";x.fill();x.strokeStyle=i>=7?"#efeadf":"#151515";x.lineWidth=Math.max(.6,pr*.12);x.stroke()}
 x.beginPath();x.arc(cx,cy,1.25*pr,0,7);x.stroke();
 shots.forEach((s,i)=>{if(s.d!==D())return;x.beginPath();x.arc(cx+s.x*pc,cy+s.y*pc,Math.max(2.5,.45*pc),0,7);x.fillStyle=s.dg?"#f07a3e":"#5fbf8a";x.fill();if(i==shots.length-1){x.strokeStyle="#fff";x.lineWidth=1.5;x.stroke();if(s.call){const px=cx+s.call.x*pc,py=cy+s.call.y*pc,rr=Math.max(5,.9*pc);x.save();x.strokeStyle="#52d6ff";x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.moveTo(px,py);x.lineTo(cx+s.x*pc,cy+s.y*pc);x.stroke();x.setLineDash([]);x.beginPath();x.arc(px,py,rr,0,7);x.stroke();x.restore()}}})}
-function sights(cx,cy){const s=Math.min(W,H)/360;x.fillStyle="#0b0b0b";x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=1;
-x.fillRect(cx-2.5*s,cy,5*s,44*s);x.fillRect(cx-44*s,cy,35*s,58*s);x.fillRect(cx+9*s,cy,35*s,58*s);x.globalAlpha=.8;x.fillRect(cx-44*s,cy+58*s,88*s,H);x.globalAlpha=1;x.strokeRect(cx-44*s,cy,35*s,58*s);x.strokeRect(cx+9*s,cy,35*s,58*s);
-x.fillStyle="#fff";[[cx,cy+5*s],[cx-17*s,cy+8*s],[cx+17*s,cy+8*s]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.2*s,0,7);x.fill()})}
+function drawGun(cx,cy,K,ax,ay){const G=GN(),s=Math.min(W,H)/360,on=+$("sm").value,vs=+$("vs").value,e=gun.lift;
+const fx=cx+ax*K,fy=cy-ay*K,rx=fx+(on?rho.x*vs*K:0),ry=fy-(on?rho.y*vs*K:0);
+if(e>.001){const fw=G.fw*s,nw=G.nw*s,rb=44*s,fb=fy+40*s,rbse=ry+58*s;
+x.save();x.translate(cx,H);x.rotate((1-e)*.16);x.translate(-cx,-H+(1-e)*H*.95);
+let g=x.createLinearGradient(0,rbse,0,rbse+H);g.addColorStop(0,"#0d0e0f");g.addColorStop(1,"#26292b");x.fillStyle=g;
+x.beginPath();x.moveTo(rx-rb,rbse);x.lineTo(rx+rb,rbse);x.lineTo(rx+rb+70*s,rbse+H);x.lineTo(rx-rb-70*s,rbse+H);x.closePath();x.fill();
+x.fillStyle=G.col;x.beginPath();x.moveTo(fx-9*s,fb);x.lineTo(fx+9*s,fb);x.lineTo(rx+rb,rbse);x.lineTo(rx-rb,rbse);x.closePath();x.fill();
+x.strokeStyle="rgba(255,255,255,.16)";x.lineWidth=1;x.stroke();x.beginPath();x.moveTo(fx,fb);x.lineTo(rx,rbse);x.stroke();
+x.fillStyle="#0b0b0b";x.strokeStyle="rgba(255,255,255,.35)";
+x.fillRect(rx-rb,ry,rb-nw,58*s);x.fillRect(rx+nw,ry,rb-nw,58*s);x.strokeRect(rx-rb,ry,rb-nw,58*s);x.strokeRect(rx+nw,ry,rb-nw,58*s);
+x.fillRect(fx-fw,fy,2*fw,40*s);x.strokeRect(fx-fw,fy,2*fw,40*s);
+x.fillStyle="#fff";[[fx,fy+8*s],[rx-(rb+nw)/2,ry+8*s],[rx+(rb+nw)/2,ry+8*s]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.2*s,0,7);x.fill()});
+if(on&&Math.hypot(rx-fx,ry-fy)>2){x.strokeStyle="rgba(240,122,62,.95)";x.fillStyle="rgba(240,122,62,.95)";x.lineWidth=2;x.beginPath();x.moveTo(rx,ry-7*s);x.lineTo(fx,fy-7*s);x.stroke();[[rx,ry-7*s],[fx,fy-7*s]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.5,0,7);x.fill()})}
+x.restore()}
+x.fillStyle="rgba(255,255,255,.85)";x.font="12px system-ui";x.textAlign="right";x.fillText(G.n,W-10,18);x.textAlign="start";
+if(cycOn()&&gun.st==="down"){x.fillStyle="rgba(255,255,255,.92)";x.font="600 15px system-ui";x.textAlign="center";x.fillText("Tabancayı kaldırmak için tetik düğmesine dokun",W/2,H-16);x.textAlign="start"}}
 function scene3d(ox,oy,K,D0){const R=180/Math.PI,EYE=1.5,TZ=1.2,LW=1.2,WW=2.8,dz=Math.atan((EYE-TZ)/D0)*R,yh=oy-dz*K,df=D0+4,dn=3;
 const P=(w,z,d)=>[ox+Math.atan(w/d)*R*K,oy+(Math.atan((EYE-z)/d)*R-dz)*K];
 const poly=(pts,col)=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=col;x.fill()};
@@ -188,20 +239,20 @@ function drawPend(){const ts=TS(),pcz=.4*Math.min(W,H)/(25*ts),cx=W/2,cy=H*.5;x.
 x.textAlign="center";x.fillStyle="#fff";x.font="600 15px system-ui";
 if(pend.phase==="call")x.fillText("Mermi nereye gitti? Dokunarak işaretle",W/2,H-14);else x.fillText("Mavi: tahminin · nokta: gerçek isabet · fark "+pend.s.ce.toFixed(1)+" cm",W/2,H-14);x.textAlign="start"}
 function draw(){x.clearRect(0,0,W,H);const cx=W/2,cy=H*.42,ax=aim.x+kick.x,ay=aim.y+kick.y;
-if(pend)drawPend();else if(mode=="v"){const K=Math.min(W,H)/(+$("fov").value),pc=K*(180/Math.PI)/(D()*100),ts=TS(),tx=cx-ax*K,ty=cy+ay*K,yg=scene3d(tx,ty,K,D());
-const pw=Math.max(2,pc*1.6*ts),pt=ty+26*pc*ts;x.fillStyle="#2b2b2b";x.fillRect(tx-pw/2,pt,pw,Math.max(0,yg-pt));target(tx,ty,pc,ts);sights(cx,cy)}
+if(pend)drawPend();else if(mode=="v"){const K=Math.min(W,H)/(+$("fov").value),pc=K*(180/Math.PI)/(D()*100),ts=TS(),tx=cx,ty=cy,yg=scene3d(tx,ty,K,D());
+const pw=Math.max(2,pc*1.6*ts),pt=ty+26*pc*ts;x.fillStyle="#2b2b2b";x.fillRect(tx-pw/2,pt,pw,Math.max(0,yg-pt));target(tx,ty,pc,ts);drawGun(cx,cy,K,ax,ay)}
 else{const s=Math.min(W,H)/360;x.strokeStyle="rgba(240,122,62,.95)";x.lineWidth=2;x.beginPath();x.arc(cx,cy,14*s,0,7);for(const[a,b,c,d]of[[-34,0,-8,0],[8,0,34,0],[0,-34,0,-8],[0,8,0,34]]){x.moveTo(cx+a*s,cy+b*s);x.lineTo(cx+c*s,cy+d*s)}x.stroke();
 x.fillStyle="#fff";x.font="13px system-ui";x.fillText("Kamera modu: kâğıt hedefe nişan al. Puanlama sanal modda.",10,H-12)}
 x.fillStyle="rgba(255,255,255,.85)";x.font="12px system-ui";x.fillText(D()+" m · "+50*TS()+" cm hedef"+(sim&&started?" · simülasyon":""),10,18)}
-let lt=now();function loop(){const t=now(),dt=Math.min(.05,t-lt);lt=t;tNow=t;
+let lt=now();function loop(){const t=now(),dt=Math.min(.05,t-lt);lt=t;tNow=t;gunStep(t);rhoStep(dt,t);
 if(sim){const gg=+$("gain").value,s=(started?1:.6)*gg;aim.x=s*(.13*Math.sin(t*1.3)+.05*Math.sin(t*3.1+1)+.015*Math.sin(t*11));aim.y=s*(.09*Math.cos(t*.9)+.04*Math.sin(t*2.3)+.015*Math.cos(t*13));
 if(pressing){const k=press.p*press.p*press.j*.18*gg;aim.x-=k*$("hand").value*.6;aim.y-=k}
 if(simDrop){const e=t-simDrop.t0,u=Math.max(0,Math.min(1,(e-.1)/.45)),rc=e<.65?1:Math.max(0,1-(e-.65)/.35);aim.y+=-.35*gg*u*rc;if(e>1.05)simDrop=null}
 const pv=buf[buf.length-1];record(t,pv?Math.hypot(aim.x+kick.x-pv.x,aim.y+kick.y-pv.y)/Math.max(dt,.001)/gg:0)}
 const kd=Math.exp(-dt*5);kick.x*=kd;kick.y*=kd;
-if(pressing){press.p+=dt/.9;if(press.p>=press.brk)fire(0)}
-$("tp").style.width=Math.min(100,press.p*100)+"%";$("tl").textContent=pend&&pend.phase==="call"?"Önce atışı tahmin et":pressing?"Bas… bas…":"Tetik (basılı tut)";if(pend&&pend.phase==="reveal"&&t>pend.until)pend=null;stage.classList.toggle("pick",!!(pend&&pend.phase==="call"));
-const rec=buf.filter(q=>q.t>t-.4),w=rec.length?rec.reduce((a,q)=>a+q.w,0)/rec.length:0;$("mt").style.width=Math.min(100,w*8)+"%";$("mt").style.background=w<3?"#5fbf8a":w<7?"#e6b93e":"#e0573a";$("mtv").textContent=started?w.toFixed(1)+" °/sn":"–";
+if(pressing){press.p+=dt/(GN().pull*(gun.first?GN().da:1));if(press.p>=press.brk)fire(0)}
+$("tp").style.width=Math.min(100,press.p*100)+"%";$("tl").textContent=trigLabel();if(pend&&pend.phase==="reveal"&&t>pend.until)pend=null;stage.classList.toggle("pick",!!(pend&&pend.phase==="call"));
+const rec=buf.filter(q=>q.t>t-.4),w=rec.length?rec.reduce((a,q)=>a+q.w,0)/rec.length:0;$("mt").style.width=Math.min(100,w*8)+"%";$("mt").style.background=w<3?"#5fbf8a":w<7?"#e6b93e":"#e0573a";$("mtv").textContent=started?w.toFixed(1)+" °/sn":"–";hizaUI();
 draw();requestAnimationFrame(loop)}
 const KEY="nisanlab.v1";function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
 let sid=Date.now();function save(){try{const h=load().filter(q=>q.id!==sid),n=session.length,fs=session.filter(q=>q.ft!=null);h.unshift({id:sid,d:new Date().toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"}),n,a:+(session.reduce((a,b)=>a+b.sc,0)/n).toFixed(1),s:Math.round(session.reduce((a,b)=>a+b.st,0)/n),f:fs.length?Math.round(fs.reduce((a,b)=>a+b.ft,0)/fs.length):null});localStorage.setItem(KEY,JSON.stringify(h.slice(0,30)))}catch(e){}hist()}
@@ -217,6 +268,8 @@ let ip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$
 $("inst").onclick=async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}catch(e){}ip=null;$("inst").hidden=true};
 addEventListener("appinstalled",()=>{$("inst").hidden=true});
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+GUNS.forEach((g,i)=>$("gun").add(new Option(g.n,i)));
+$("gun").onchange=()=>{gun.first=true};$("cyc").onchange=cycSet;cycSet();
 hist();trace();requestAnimationFrame(loop);
 }
 </script></body></html>
