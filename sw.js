@@ -1,6 +1,6 @@
 // Nişan Lab service worker: ağ öncelikli (güncelleme hemen gelir), ağ yoksa önbellekten açar.
-const V = "nisanlab-v6";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const V = "nisanlab-v7";
+const SHELL = ["./", "index.html", "gun3d.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

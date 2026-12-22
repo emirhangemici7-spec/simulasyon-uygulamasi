@@ -18,7 +18,7 @@ button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px s
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:40px;padding:6px 12px}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 #stage{position:relative;width:100%;aspect-ratio:3/4;max-height:64vh;border-radius:12px;overflow:hidden;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
-#cam,#cv{position:absolute;inset:0;width:100%;height:100%}#cam{object-fit:cover;display:none}
+#cam,#cv,#g3{position:absolute;inset:0;width:100%;height:100%}#g3{pointer-events:none;display:none}#cmd{position:absolute;left:8px;right:8px;top:32px;text-align:center;font:700 clamp(18px,4.4vw,30px) system-ui;color:#fff;text-shadow:0 2px 10px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .25s}#cmd.on{opacity:1}#cmd.fire{color:#ff7a3d;font-size:clamp(26px,7vw,48px)}#rng .set{display:grid;gap:8px}#gdw{display:grid;position:relative;width:100%;max-width:340px;margin:8px auto}#gdw canvas{grid-area:1/1;width:100%;border-radius:10px;touch-action:none}#gv{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}#gv button{padding:6px 12px;font-size:13px}#cam{object-fit:cover;display:none}
 #start{position:absolute;inset:0;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;background:rgba(10,14,12,.86)}
 #start p{margin:0;color:var(--mute);max-width:420px}
 #start button{background:var(--acc);border:0;color:#fff;font-size:18px;padding:12px 24px}
@@ -41,12 +41,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <header><h1>Nişan Lab</h1><div class="seg" role="group" aria-label="Görünüm"><button id="mV" aria-pressed="true">Sanal</button><button id="mC" aria-pressed="false">Kamera</button></div></header>
-<div id="stage"><video id="cam" playsinline muted autoplay></video><canvas id="cv" aria-label="Nişan görüntüsü"></canvas>
+<div id="stage"><video id="cam" playsinline muted autoplay></video><canvas id="cv" aria-label="Nişan görüntüsü"></canvas><canvas id="g3" aria-hidden="true"></canvas><div id="cmd" aria-live="assertive"></div>
 <div id="start"><h2 style="margin:0">Telefonu tabanca gibi tut</h2><p>Kollarını uzat, ekran sana dönük olsun. Nişangâhı hedefin ortasına getirip tetik düğmesine basılı tut; atış kendiliğinden kırılsın. Telefon, tetik anındaki el hareketini ölçer.</p><button id="go">Sensörleri başlat</button><p id="startMsg" style="font-size:13px"></p></div></div>
 <div class="bar"><span>El titremesi</span><div class="meter"><i id="mt"></i></div><span id="mtv" style="min-width:64px;text-align:right">–</span></div>
 <div class="bar"><span>Hiza sapması</span><div class="meter"><i id="ml"></i></div><span id="mlv" style="min-width:64px;text-align:right">–</span></div>
 <button id="trig" aria-label="Tetik: basılı tut"><i id="tp"></i><span id="tl">Tetik (basılı tut)</span></button>
-<div class="row"><button id="cal">Merkezle</button><button id="clr">Hedefi temizle</button><button id="callb" aria-pressed="false">Atış tahmini: Kapalı</button></div>
+<div class="row"><button id="cal">Merkezle</button><button id="clr">Hedefi temizle</button><button id="callb" aria-pressed="false">Atış tahmini: Kapalı</button><button id="rgb" aria-pressed="true">Atış alanı: Açık</button></div>
 <p class="note" id="sens">Sensör: başlatılmadı.</p>
 <h2>Sonuç</h2>
 <div class="stats"><div><b id="sN">0</b><span>Atış</span></div><div><b id="sA">–</b><span>Ort. puan</span></div><div><b id="sG">–</b><span>Grup (cm)</span></div><div><b id="sS">–</b><span>Stabilite</span></div><div><b id="sF">–</b><span>Takip</span></div></div>
@@ -55,9 +55,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 <h2>Namlu izi</h2>
 <canvas class="plot" id="tr" width="600" height="260" aria-label="Atış öncesi ve sonrası nişan hareketi"></canvas>
 <p class="note">Mavi: tetikten önceki 0,6 sn · kırmızı: tetik kırılması ve sonrası 0,1 sn. Ölçek atış mesafesine göre cm.</p>
-<details id="gdet"><summary>Tabanca detayı (arkadan görünüş)</summary><canvas id="gd" style="width:100%;max-width:340px;border-radius:10px;display:block;margin:8px auto"></canvas><p class="note" id="gdd"></p></details>
+<details id="rng"><summary>Atış alanı: ortam sesi ve komutlar</summary><div class="set">
+<label>Ortam sesleri (uzaktan atışlar, kovan, kuş, rüzgâr)<select id="rgamb"><option value="1" selected>Açık</option><option value="0">Kapalı</option></select></label>
+<label>Sesli komut (Türkçe)<select id="rgvoice"><option value="1" selected>Açık</option><option value="0">Yalnız yazı</option></select></label>
+<label>Ortam seviyesi<select id="rglvl"><option value=".3">Düşük</option><option value=".6" selected>Orta</option><option value="1">Yüksek</option></select></label>
+<label>Seri atış sayısı<select id="rgn"><option value="5" selected>5 atış</option><option value="10">10 atış</option></select></label>
+<div class="row"><button id="rgs">Seriyi başlat (komutlu)</button><button id="rgx">Seriyi durdur</button></div>
+<p class="note">Seri başlayınca amir sırasıyla "Atıcılar atış hattına", "Silahlarınızı doldurun", "Hazır", "Ateş!" der. "Ateş!" komutundan önce tetik çekilemez; seri bitince "Ateşi kes", silahı boşaltma ve kontrol komutları gelir. Komutlar genel atış alanı düzenine göre örnektir; gerçek tesiste amirin ve tesisin kurallarına uy. Üstteki "Atış alanı" düğmesi sesleri ve komutların hepsini tek dokunuşla kapatır. Sesli komut, cihazın Türkçe ses motoruna bağlıdır; yoksa komut yalnız yazı olarak görünür.</p></div></details>
+<details id="gdet"><summary>Tabanca detayı (arkadan görünüş)</summary><div id="gdw"><canvas id="gd3" style="display:none"></canvas><canvas id="gd"></canvas></div><div id="gv" hidden><button id="vb">Arkadan</button><button id="vs2">Yandan</button><button id="vf">Önden</button><button id="vt">Üstten</button></div><p class="note" id="gdd"></p></details>
 <details><summary>Ayarlar</summary><div class="set">
 <label>Tabanca<select id="gun"></select></label>
+<label>Optik (yalnız Rival-S 3B)<select id="opt"><option value="0" selected>Kapalı (açık nişan)</option><option value="1">Açık</option></select></label>
 <label>Kaldır-indir<select id="cyc"><option value="1" selected>Her atışta</option><option value="0">Kapalı</option></select></label>
 <label>Gez-arpacık hareketi<select id="sm"><option value="1" selected>Açık</option><option value="0">Kapalı</option></select></label>
 <label>Görsel büyütme<select id="vs"><option value="4">×4</option><option value="10" selected>×10</option><option value="20">×20</option></select></label>
@@ -74,9 +82,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 <table><thead><tr><th>Tarih</th><th>Atış</th><th>Ort.</th><th>Stabilite</th><th>Takip</th></tr></thead><tbody id="hist"></tbody></table>
 <p class="note">Sonuçlar yalnızca bu cihazda saklanır.</p>
 </main>
+<script src="gun3d.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),cv=$("cv"),x=cv.getContext("2d"),stage=$("stage");
+const $=i=>document.getElementById(i),cv=$("cv"),x=cv.getContext("2d"),stage=$("stage"),G3=$("g3");
 const DIAG=[
 {n:"Sağa kayma",a:"Tetiğe parmak ucuyla az basıyorsun ya da başparmak itiyor. Parmağı tetiğe biraz daha yerleştir."},
 {n:"Sağ yukarı: bileği kaldırma",a:"Tetik anında bileği yukarı kırıyorsun. Bileği kilitli, kolu düz tut."},
@@ -89,7 +98,7 @@ const DIAG=[
 let W=0,H=0,dpr=1,mode="v",started=false,sim=true,gotSensor=false,lastM=0,hz=0,hzN=0,hzT=0;
 let aim={x:0,y:0},kick={x:0,y:0},buf=[],shots=[],session=[],pressing=false,press={t0:0,p:0,brk:.9},tNow=0,lastTr=null,camStream=null,wl=null,pend=null,view={tx:0,ty:0,pc:1},callOn=false,simDrop=null,gun={st:"down",t0:0,lift:0,first:true},trn={x:0,y:0},vel={x:0,y:0},slow={x:0,y:0},rho={x:0,y:0};
 const now=()=>performance.now()/1000;
-function size(){dpr=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);G3.width=W*dpr;G3.height=H*dpr}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 const D=()=>+$("dist").value,TS=()=>D()>=100?2:1,toCm=a=>Math.tan(a*Math.PI/180)*D()*100;
 // Temsili değerler: lsr = nişan hattı uzunluğu (m), pull = tetik süresi (sn), da = ilk atış çarpanı, rec = geri tepme, nw = gez aralığı, fw = arpacık genişliği
@@ -97,7 +106,9 @@ const GUNS=[
 {n:"Canik TP9 SF Elite",sty:"tp9",lsr:.165,pull:.85,da:1,rec:1,nw:9,fw:2.5,col:"#17191a",sl:"#3b4044",fd:"#46e08c",rd:0,d:"Siyah (blackout) U gez, fiber optik arpacık; kapalı striker kapağı arka kapak olarak görünür; arka tırtıllar var."},
 {n:"Canik METE SFT",sty:"mete",lsr:.165,pull:.78,da:1,rec:.9,nw:9,fw:2.3,col:"#1b1d1e",sl:"#25282a",fd:"#f4f4f4",rd:1,d:"3 beyaz noktalı nişangâh, rüzgârlık ayarlı gez; optik hazır kızak, arka tırtıl ve arka uç kapağı; geniş beavertail."},
 {n:"Sarsılmaz SAR9",sty:"sar9",lsr:.16,pull:.95,da:1,rec:1.05,nw:10,fw:2.6,col:"#1f2122",sl:"#2c3033",fd:"#f4f4f4",rd:1,d:"Gezin altında polimer arka kapak (slide plate); düşük profilli dovetail gez iki beyaz noktalı, rüzgârlık ayarlı; kızak kare, ön ucu pahlı."},
-{n:"Sarsılmaz Kılınç 2000",sty:"k2000",lsr:.17,pull:.9,da:1.4,rec:.85,nw:9.5,fw:2.5,col:"#2a2d30",sl:"#2f3336",fd:"#f4f4f4",rd:1,d:"Tamamı çelik, açıkta horoz (çekiç); DA/SA. Dovetail beyaz noktalı kare gez, sökülebilir arpacık, arkada eğik tırtıllar. İlk atışta horoz yatık (ağır tetik), sonra kurulu."}];
+{n:"Sarsılmaz Kılınç 2000",sty:"k2000",lsr:.17,pull:.9,da:1.4,rec:.85,nw:9.5,fw:2.5,col:"#2a2d30",sl:"#2f3336",fd:"#f4f4f4",rd:1,d:"Tamamı çelik, açıkta horoz (çekiç); DA/SA. Dovetail beyaz noktalı kare gez, sökülebilir arpacık, arkada eğik tırtıllar. İlk atışta horoz yatık (ağır tetik), sonra kurulu."},
+{n:"Canik Rival-S (3B model)",sty:"sar9",m3d:"rival-s",lsr:.196,pull:.8,da:1,rec:.8,nw:9,fw:2.4,col:"#1a1c1e",sl:"#2c3033",fd:"#f4f4f4",rd:1,d:"Yarış tabancası: kompansatörlü uzun kızak, optik montajı, gümüş kızak ve siyah kabza. Gerçek 3B model; arka ve ön nişan, arka kapak ve striker göstergesi modelde görünür. Optik kapalıyken açık nişanla atış yapılır."},
+{n:"Canik METE SFT Threaded (3B model)",sty:"sar9",m3d:"mete-sft",lsr:.167,pull:.78,da:1,rec:.9,nw:9,fw:2.3,col:"#1b1d1e",sl:"#25282a",fd:"#f4f4f4",rd:1,d:"Canik METE SFT Threaded için sadeleştirilmiş 3B model (düşük çokgenli): kızak, kabza, şarjör, tetik ve beyaz noktalı arka-ön nişan. Dokulu detaylar yoktur, bu yüzden sade görünür."}];
 const GN=()=>GUNS[+$("gun").value||0],cycOn=()=>$("cyc").value==="1"&&mode=="v";
 const ease=u=>1-Math.pow(1-u,3),easeIO=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 function raise(){gun.st="raise";gun.t0=now();gun.first=true}
@@ -136,7 +147,7 @@ if(location.protocol!=="https:"&&!/^(localhost|127\.)/.test(location.hostname))$
 try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function"){const s=await DeviceMotionEvent.requestPermission();if(s!=="granted")throw 0}}catch(e){$("startMsg").textContent="Hareket sensörü izni verilmedi.";}
 addEventListener("devicemotion",onMotion);try{wl=await navigator.wakeLock.request("screen")}catch(e){}
 try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-started=true;$("start").style.display="none";aim={x:0,y:0};
+started=true;$("start").style.display="none";aim={x:0,y:0};ambLoop();
 setTimeout(()=>{$("sens").textContent=gotSensor?"Sensör: aktif, yaklaşık "+Math.round(hz||60)+" ölçüm/sn. Nişan alıp Merkezle'ye basarak sıfırlayabilirsin.":"Hareket sensörüne erişilemedi (cihazda yok ya da bu sayfa ortamı izin vermiyor). Deneme için simüle edilmiş el titremesi kullanılıyor."},1500)}
 $("go").onclick=start;
 $("cal").onclick=()=>{aim={x:0,y:0};buf=[]};
@@ -148,15 +159,53 @@ function shot(c0,vol,lpf){const out=ac.createGain();out.gain.value=vol;const lp=
 {const s=noise(.12),f=ac.createBiquadFilter(),g=ac.createGain();f.type="highpass";f.frequency.value=1500;env(g,c0,1,.09);s.connect(f);f.connect(g);g.connect(out);s.start(c0)}
 {const s=noise(.4),f=ac.createBiquadFilter(),g=ac.createGain();f.type="lowpass";f.frequency.setValueAtTime(3200,c0);f.frequency.exponentialRampToValueAtTime(350,c0+.28);env(g,c0,1,.32);s.connect(f);f.connect(g);g.connect(out);s.start(c0)}
 {const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(150,c0);o.frequency.exponentialRampToValueAtTime(40,c0+.18);env(g,c0,1.2,.24);o.connect(g);g.connect(out);o.start(c0);o.stop(c0+.32)}}
+/* ---- Atış alanı: ortam sesi ve komutlar ---- */
+const RG={master:true,amb:true,voice:true,lvl:.6,tm:null,wind:null,ser:null};let serTok=0,cmdT=null;
+try{const v=JSON.parse(localStorage.getItem("nisanlab.range"));if(v){RG.master=v.master!==false;RG.amb=v.amb!==false;RG.voice=v.voice!==false;RG.lvl=+v.lvl||.6}}catch(e){}
+function rgSave(){try{localStorage.setItem("nisanlab.range",JSON.stringify({master:RG.master,amb:RG.amb,voice:RG.voice,lvl:RG.lvl}))}catch(e){}}
+function rgUI(){$("rgb").setAttribute("aria-pressed",RG.master);$("rgb").textContent="Atış alanı: "+(RG.master?"Açık":"Kapalı");$("rgamb").value=RG.amb?"1":"0";$("rgvoice").value=RG.voice?"1":"0";$("rglvl").value=String(RG.lvl)}
+function banner(t,fire,ms){const c=$("cmd");c.textContent=t;c.className="on"+(fire?" fire":"");clearTimeout(cmdT);cmdT=setTimeout(()=>{c.className=""},ms||3200)}
+function say(t,o){o=o||{};if(!RG.master)return;banner(t,o.fire,o.ms);
+if(RG.voice&&"speechSynthesis" in window){try{if(o.urgent)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="tr-TR";const v=speechSynthesis.getVoices().find(q=>/^tr/i.test(q.lang));if(v)u.voice=v;u.rate=o.fire?1.05:.95;u.pitch=.85;u.volume=1;speechSynthesis.speak(u)}catch(e){}}}
+function whistle(){if(!ac||!RG.master)return;try{const c=ac.currentTime+.01,o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.type="sine";o.frequency.value=2900;l.frequency.value=38;lg.gain.value=90;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,c);g.gain.linearRampToValueAtTime(.22,c+.02);g.gain.setValueAtTime(.22,c+.4);g.gain.linearRampToValueAtTime(0,c+.5);o.connect(g);g.connect(ac.destination);o.start(c);l.start(c);o.stop(c+.55);l.stop(c+.55)}catch(e){}}
+// ortam
+const ambOn=()=>RG.master&&RG.amb&&ac&&started;
+function distShot(c,v){shot(c,v*RG.lvl,1100+Math.random()*900)}
+function casings(){const c0=ac.currentTime+.02,n=3+Math.floor(Math.random()*4);let t=0;for(let i=0;i<n;i++){t+=.04+Math.random()*.16/(1+i*.3);const o=ac.createOscillator(),g=ac.createGain(),f=3200+Math.random()*2600;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.05*RG.lvl,c0+t);g.gain.exponentialRampToValueAtTime(.0005,c0+t+.09);o.connect(g);g.connect(ac.destination);o.start(c0+t);o.stop(c0+t+.1)}}
+function bird(){const c0=ac.currentTime+.02,n=2+Math.floor(Math.random()*4),b=2400+Math.random()*1800;for(let i=0;i<n;i++){const t=c0+i*(.11+Math.random()*.05),o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*(1.3+Math.random()*.4),t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025*RG.lvl,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+.09);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.1)}}
+function ping(){const c0=ac.currentTime+.02;[1900,2760,4100].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.04*RG.lvl/(1+i),c0);g.gain.exponentialRampToValueAtTime(.0003,c0+.7);o.connect(g);g.connect(ac.destination);g.connect(reverb());o.start(c0);o.stop(c0+.75)})}
+function ambEvent(){const c=ac.currentTime+.05,r=Math.random();
+if(r<.45){const n=1+Math.floor(Math.random()*6);let t=0;for(let i=0;i<n;i++){t+=.3+Math.random()*.8;distShot(c+t,.05+Math.random()*.05)}}
+else if(r<.55){distShot(c,.13);distShot(c+.5+Math.random()*.5,.1)}
+else if(r<.7)casings();else if(r<.85)bird();else ping()}
+function windOn(){if(RG.wind||!ac)return;try{const s=noise(8),f=ac.createBiquadFilter(),g=ac.createGain();s.loop=true;f.type="bandpass";f.frequency.value=420;f.Q.value=.6;g.gain.value=0;s.connect(f);f.connect(g);g.connect(ac.destination);s.start();RG.wind={s,g,iv:setInterval(()=>{try{g.gain.setTargetAtTime((.01+Math.random()*.02)*RG.lvl,ac.currentTime,1.2)}catch(e){}},2500)}}catch(e){}}
+function windOff(){const w=RG.wind;if(!w)return;RG.wind=null;clearInterval(w.iv);try{w.g.gain.setTargetAtTime(0,ac.currentTime,.2);w.s.stop(ac.currentTime+1)}catch(e){}}
+function ambLoop(){clearTimeout(RG.tm);if(!ambOn()){windOff();return}windOn();try{ambEvent()}catch(e){}RG.tm=setTimeout(ambLoop,1800+Math.random()*6500)}
+// seri ve komutlar
+const sleep=(ms,tok)=>new Promise((res,rej)=>setTimeout(()=>tok===serTok?res():rej("stop"),ms));
+function serStop(msg){serTok++;RG.ser=null;try{speechSynthesis.cancel()}catch(e){}if(msg)banner(msg,false,2200)}
+async function serRun(n){if(!RG.master){banner("Önce \"Atış alanı\" düğmesini aç.",false,2200);return}if(!started){banner("Önce sensörleri başlat.",false,2200);return}
+flush();const tok=++serTok;RG.ser={n,shots:0,state:"prep",early:0};
+try{say("Atıcılar atış hattına.",{urgent:true});await sleep(2800,tok);say("Silahlarınızı doldurun.");await sleep(3200,tok);say("Hedeflere dikkat.");await sleep(2200,tok);say("Hazır.");await sleep(1400+Math.random()*2600,tok);
+RG.ser.state="fire";RG.ser.t0=now();whistle();say("Ateş!",{fire:true,urgent:true,ms:2000});
+while(RG.ser.shots<n&&now()-RG.ser.t0<n*16+12)await sleep(250,tok);
+RG.ser.state="cease";whistle();say("Ateşi kes!",{fire:true,urgent:true,ms:2200});await sleep(2600,tok);
+say("Silahlarınızı boşaltın. Şarjörleri çıkarın.");await sleep(4200,tok);say("Namluyu kontrol edin. Silah boş mu?");await sleep(4200,tok);
+say("Silahlar boş. Emniyete alın, kılıfa koyun.");await sleep(4200,tok);const sh=RG.ser.shots,er=RG.ser.early;
+say("Hat boş. Hedeflere gidilebilir.");await sleep(2800,tok);RG.ser=null;
+const L=$("last");L.className="";L.textContent="Seri bitti: "+sh+" atış"+(er?", "+er+" erken tetik denemesi (komut verilmeden)":"")+". Sonuçlar oturum özetinde."}catch(e){}}
+// komut verilmeden tetik çekilemez
+function rgBlock(){const s=RG.ser;if(!s||!RG.master)return false;if(s.state==="fire")return false;s.early++;const L=$("last");L.className="";L.textContent=s.state==="prep"?"Ateş komutu yok. Amirin \"Ateş!\" komutunu bekle; erken tetik çekilmez.":"Ateşi kes komutu verildi. Tetiğe dokunma.";return true}
+function rgShot(){const s=RG.ser;if(s&&s.state==="fire")s.shots++}
 function sound(){const m=+$("snd").value;if(!m||!ac)return;try{if(ac.state==="suspended")ac.resume();const c=ac.currentTime+.005;
 if(m==1){const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.setValueAtTime(1800,c);g.gain.setValueAtTime(.25,c);g.gain.exponentialRampToValueAtTime(.001,c+.04);o.connect(g);g.connect(ac.destination);o.start(c);o.stop(c+.05)}
 else{shot(c,.9,20000);shot(c+2*(D()+4)/343,Math.max(.07,.3-D()/400),900)}}catch(e){}}
-function down(e){if(e){e.preventDefault()}if(!started){start();return}if(pend){if(pend.phase==="call")return;pend=null}if(cycOn()&&gun.st!=="up"){if(gun.st==="down")raise();return}if(pressing)return;pressing=true;press={t0:now(),p:0,brk:.85+Math.random()*.13};if(sim)press.j=.5+Math.random()}
+function down(e){if(e){e.preventDefault()}if(!started){start();return}if(pend){if(pend.phase==="call")return;pend=null}if(cycOn()&&gun.st!=="up"){if(gun.st==="down")raise();return}if(pressing)return;if(rgBlock())return;pressing=true;press={t0:now(),p:0,brk:.85+Math.random()*.13};if(sim)press.j=.5+Math.random()}
 function up(){if(!pressing)return;pressing=false;const held=now()-press.t0;if(press.p<press.brk){if(held<.2)fire(1);else{$("last").className="";$("last").textContent="Tetik bırakıldı, atış kırılmadı. Basıncı kesmeden sürdür; kırılma anı sürpriz olmalı.";press.p=0}}}
 const tb=$("trig");tb.addEventListener("pointerdown",down);tb.addEventListener("pointerup",up);tb.addEventListener("pointercancel",up);tb.addEventListener("pointerleave",up);tb.addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("keydown",e=>{if(e.repeat||/SELECT|INPUT/.test(e.target.tagName))return;if(["Enter","AudioVolumeUp","AudioVolumeDown","VolumeUp","VolumeDown"].includes(e.key)){e.preventDefault();if(!started)start();else fire(0)}else if(e.code==="Space"){e.preventDefault();down()}});
 addEventListener("keyup",e=>{if(e.code==="Space")up()});
-function fire(jerk){if(pend&&pend.phase==="call")return;if(cycOn()&&gun.st!=="up"){if(gun.st==="down")raise();return}pressing=false;const t=now();if(sim&&jerk){const gg=+$("gain").value;kick.x-=.12*$("hand").value*gg*GN().rec;kick.y-=.16*gg*GN().rec}
+function fire(jerk){if(pend&&pend.phase==="call")return;if(cycOn()&&gun.st!=="up"){if(gun.st==="down")raise();return}if(rgBlock())return;pressing=false;const t=now();rgShot();if(sim&&jerk){const gg=+$("gain").value;kick.x-=.12*$("hand").value*gg*GN().rec;kick.y-=.16*gg*GN().rec}
 press.p=0;if(sim&&Math.random()<.2)simDrop={t0:t};sound();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}const bx0=aim.x+kick.x,by0=aim.y+kick.y,lv=.7/GN().lsr,sx=-lv*rho.x,sy=-lv*rho.y;gun.first=false;setTimeout(()=>analyze(t,bx0+sx,by0+sy,jerk,bx0,by0,sx,sy),130);
 if(cycOn()){gun.st="hold";setTimeout(()=>{if(gun.st==="hold")lowerGun()},950)}}
 const at=t=>{let b=buf[0];for(const q of buf){if(q.t>t)break;b=q}return b||{x:aim.x,y:aim.y}};
@@ -240,15 +289,46 @@ if(G.rd){x.fillStyle="#fff";[-1,1].forEach(d=>{x.beginPath();x.arc(rx+d*(rb+nw)/
 // arpacık
 x.fillStyle="#0b0b0b";x.fillRect(fx-fw,fy,2*fw,fh);x.strokeStyle="rgba(255,255,255,.35)";x.strokeRect(fx-fw,fy,2*fw,fh);
 x.fillStyle=G.fd;x.beginPath();x.arc(fx,fy+4*s,2.2*s,0,7);x.fill()}
+const MODELS={};let g3r=null,gdr=null,g3bad=false;
+function ensureModel(G,cb){if(!G.m3d||!window.Gun3D)return;const n=G.m3d;if(MODELS[n]!==undefined){if(MODELS[n]&&cb)cb();return}MODELS[n]=null;
+Gun3D.load(n).then(md=>{let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];md.parts.forEach(p=>{for(let i=0;i<p.P.length;i+=3)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p.P[i+k]);hi[k]=Math.max(hi[k],p.P[i+k])}});
+md.ctr=[0,1,2].map(k=>(lo[k]+hi[k])/2);md.diag=Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]);
+const a=md.sights.rear,b=md.sights.front;GUNS.forEach(g=>{if(g.m3d===n)g.lsr=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])});MODELS[n]=md;if(cb)cb();detail()}).catch(()=>{MODELS[n]=false})}
+function draw3d(G,cx,fx,fy,K,s,on,vs,e){const md=MODELS[G.m3d];if(g3bad)return false;if(!md){ensureModel(G);return false}
+try{if(!g3r)g3r=Gun3D.Renderer(G3)}catch(er){g3bad=true;return false}
+if(e<=.001){G3.style.display="none";return true}
+const m4=Gun3D.m4,R=md.sights.rear,F=md.sights.front,d=[F[0]-R[0],F[1]-R[1],F[2]-R[2]],L=Math.hypot(d[0],d[1],d[2]);d[0]/=L;d[1]/=L;d[2]/=L;
+let rt=[-d[2],0,d[0]];const rl=Math.hypot(rt[0],rt[2]);rt=[rt[0]/rl,0,rt[2]/rl];const up=[rt[1]*d[2]-rt[2]*d[1],rt[2]*d[0]-rt[0]*d[2],rt[0]*d[1]-rt[1]*d[0]];
+const e0=.5,Df=e0+L,f=K*57.2958*.55,a=vs*K/(f*(1/e0-1/Df)),cl=v=>Math.max(-.12,Math.min(.12,v)),oR=on?cl(-a*rho.x):0,oU=on?cl(-a*rho.y):0;
+const E=[R[0]-d[0]*e0+rt[0]*oR+up[0]*oU,R[1]-d[1]*e0+rt[1]*oR+up[1]*oU,R[2]-d[2]*e0+rt[2]*oR+up[2]*oU],dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
+const V=new Float32Array([rt[0],up[0],-d[0],0,rt[1],up[1],-d[1],0,rt[2],up[2],-d[2],0,-dot(rt,E),-dot(up,E),dot(d,E),1]);
+const P=m4.persp2(f,f,fx+f*oR/Df,fy-f*oU/Df,W,H,.03,3);
+G3.style.display="block";G3.style.transformOrigin=cx+"px "+H+"px";G3.style.transform="rotate("+((1-e)*.16)+"rad) translateY("+((1-e)*H*.95)+"px)";
+const op=$("opt").value==="1";g3r.draw(md,m4.id(),V,P,E,{hide:n=>!op&&md.optic&&md.optic.indexOf(n)>=0});return true}
 function drawGun(cx,cy,K,ax,ay){const G=GN(),s=Math.min(W,H)/360,on=+$("sm").value,vs=+$("vs").value,e=gun.lift;
 const fx=cx+ax*K,fy=cy-ay*K,rx=fx+(on?rho.x*vs*K:0),ry=fy-(on?rho.y*vs*K:0);
-if(e>.001){x.save();x.translate(cx,H);x.rotate((1-e)*.16);x.translate(-cx,-H+(1-e)*H*.95);
+const use3=G.m3d&&draw3d(G,cx,fx,fy,K,s,on,vs,e);
+if(e>.001&&!use3){x.save();x.translate(cx,H);x.rotate((1-e)*.16);x.translate(-cx,-H+(1-e)*H*.95);
 drawPistol(x,fx,fy,rx,ry,s,G,!gun.first||gun.st==="hold");
 if(on&&Math.hypot(rx-fx,ry-fy)>2){x.strokeStyle="rgba(240,122,62,.95)";x.fillStyle="rgba(240,122,62,.95)";x.lineWidth=2;x.beginPath();x.moveTo(rx,ry-7*s);x.lineTo(fx,fy-7*s);x.stroke();[[rx,ry-7*s],[fx,fy-7*s]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,2.5,0,7);x.fill()})}
 x.restore()}
 x.fillStyle="rgba(255,255,255,.85)";x.font="12px system-ui";x.textAlign="right";x.fillText(G.n,W-10,18);x.textAlign="start";
 if(cycOn()&&gun.st==="down"){x.fillStyle="rgba(255,255,255,.92)";x.font="600 15px system-ui";x.textAlign="center";x.fillText("Tabancayı kaldırmak için tetik düğmesine dokun",W/2,H-16);x.textAlign="start"}}
-function detail(){const c=$("gd");if(!c)return;const G=GN(),g=c.getContext("2d"),w=c.width=340,hh=c.height=300,s=1.55,cx=w/2,ry=62;
+const dv={yaw:0,pit:.12};
+function detail3(G,md){const c=$("gd"),c3=$("gd3"),w=340,hh=300;c3.style.display="block";$("gv").hidden=false;c3.width=c.width=w*2;c3.height=c.height=hh*2;
+const g=c.getContext("2d");g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,w,hh);
+try{if(!gdr)gdr=Gun3D.Renderer(c3)}catch(er){c3.style.display="none";return false}
+const m4=Gun3D.m4,dist=md.diag*1.05,V=m4.mul(m4.tr(0,0,-dist),m4.mul(m4.rx(dv.pit),m4.mul(m4.ry(dv.yaw),m4.tr(-md.ctr[0],-md.ctr[1],-md.ctr[2])))),P=m4.persp(.6,w/hh,.02,5);
+gdr.draw(md,m4.id(),V,P,[0,0,dist],{});
+const VP=m4.mul(P,V);g.font="12px system-ui";g.lineWidth=1;
+const lb=(md.labels||[]).map(([t,p])=>{const q=[0,1,2,3].map(r=>VP[r]*p[0]+VP[4+r]*p[1]+VP[8+r]*p[2]+VP[12+r]);return{t,ok:q[3]>0,px:(q[0]/q[3]+1)/2*w,py:(1-q[1]/q[3])/2*hh}}).filter(l=>l.ok);
+const L=lb.filter(l=>l.px<w/2).sort((a,b)=>a.py-b.py),Rr=lb.filter(l=>l.px>=w/2).sort((a,b)=>a.py-b.py);
+[[L,true],[Rr,false]].forEach(([arr,left])=>arr.forEach((l,k)=>{const tw=g.measureText(l.t).width,ty=16+k*26,tx=left?6:w-6,ex=left?6+tw+6:w-6-tw-6;
+g.strokeStyle="rgba(240,122,62,.95)";g.fillStyle="rgba(240,122,62,.95)";g.beginPath();g.moveTo(l.px,l.py);g.lineTo(ex,ty);g.stroke();g.beginPath();g.arc(l.px,l.py,2.5,0,7);g.fill();g.fillStyle="#fff";g.textAlign=left?"left":"right";g.fillText(l.t,tx,ty+4)}));g.textAlign="start";return true}
+function detail(){const c=$("gd");if(!c)return;const G=GN();
+if(G.m3d){const md=MODELS[G.m3d];if(md){if(detail3(G,md))return}else{ensureModel(G);$("gd3").style.display="none";$("gv").hidden=true;const g=c.getContext("2d");c.width=340;c.height=300;g.fillStyle="#1a1e20";g.fillRect(0,0,340,300);g.fillStyle="#e8e8e8";g.font="13px system-ui";g.fillText("3B model yükleniyor…",20,40);return}}
+$("gd3").style.display="none";$("gv").hidden=true;
+const g=c.getContext("2d"),w=c.width=340,hh=c.height=300,s=1.55,cx=w/2,ry=62;g.setTransform(1,0,0,1,0,0);
 g.fillStyle="#1a1e20";g.fillRect(0,0,w,hh);
 drawPistol(g,cx,ry,cx,ry,s,G,true,G.nw*s*1.1);
 g.font="12px system-ui";g.fillStyle="#e8e8e8";g.strokeStyle="rgba(240,122,62,.9)";g.lineWidth=1;
@@ -278,7 +358,7 @@ return P(0,0,D0)[1]}
 function drawPend(){const ts=TS(),pcz=.4*Math.min(W,H)/(25*ts),cx=W/2,cy=H*.5;x.fillStyle="#1a211e";x.fillRect(0,0,W,H);view={tx:cx,ty:cy,pc:pcz};target(cx,cy,pcz,ts);
 x.textAlign="center";x.fillStyle="#fff";x.font="600 15px system-ui";
 if(pend.phase==="call")x.fillText("Mermi nereye gitti? Dokunarak işaretle",W/2,H-14);else x.fillText("Mavi: tahminin · nokta: gerçek isabet · fark "+pend.s.ce.toFixed(1)+" cm",W/2,H-14);x.textAlign="start"}
-function draw(){x.clearRect(0,0,W,H);const cx=W/2,cy=H*.42,ax=aim.x+kick.x,ay=aim.y+kick.y;
+function draw(){x.clearRect(0,0,W,H);G3.style.display=GN().m3d&&mode=="v"&&!pend&&!g3bad?G3.style.display:"none";const cx=W/2,cy=H*.42,ax=aim.x+kick.x,ay=aim.y+kick.y;
 if(pend)drawPend();else if(mode=="v"){const K=Math.min(W,H)/(+$("fov").value),pc=K*(180/Math.PI)/(D()*100),ts=TS(),tx=cx,ty=cy,yg=scene3d(tx,ty,K,D());
 const pw=Math.max(2,pc*1.6*ts),pt=ty+26*pc*ts;x.fillStyle="#2b2b2b";x.fillRect(tx-pw/2,pt,pw,Math.max(0,yg-pt));target(tx,ty,pc,ts);drawGun(cx,cy,K,ax,ay)}
 else{const s=Math.min(W,H)/360;x.strokeStyle="rgba(240,122,62,.95)";x.lineWidth=2;x.beginPath();x.arc(cx,cy,14*s,0,7);for(const[a,b,c,d]of[[-34,0,-8,0],[8,0,34,0],[0,-34,0,-8],[0,8,0,34]]){x.moveTo(cx+a*s,cy+b*s);x.lineTo(cx+c*s,cy+d*s)}x.stroke();
@@ -309,7 +389,14 @@ $("inst").onclick=async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}ca
 addEventListener("appinstalled",()=>{$("inst").hidden=true});
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 GUNS.forEach((g,i)=>$("gun").add(new Option(g.n,i)));
-$("gun").onchange=()=>{gun.first=true;detail();$("gdd").textContent=GN().d};$("gdet").addEventListener("toggle",()=>{detail();$("gdd").textContent=GN().d});detail();$("gdd").textContent=GN().d;$("cyc").onchange=cycSet;cycSet();
+rgUI();$("rgb").onclick=()=>{RG.master=!RG.master;rgSave();rgUI();if(!RG.master){serStop();try{speechSynthesis.cancel()}catch(e){}$("cmd").className="";windOff();clearTimeout(RG.tm)}else ambLoop()};
+$("rgamb").onchange=()=>{RG.amb=$("rgamb").value==="1";rgSave();ambLoop()};$("rgvoice").onchange=()=>{RG.voice=$("rgvoice").value==="1";rgSave();if(!RG.voice)try{speechSynthesis.cancel()}catch(e){}};
+$("rglvl").onchange=()=>{RG.lvl=+$("rglvl").value;rgSave()};$("rgs").onclick=()=>serRun(+$("rgn").value);$("rgx").onclick=()=>{serStop("Seri durduruldu.")};
+{const c=$("gd");let dr=null;c.addEventListener("pointerdown",e=>{if(!GN().m3d)return;dr=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+c.addEventListener("pointermove",e=>{if(!dr)return;dv.yaw+=(e.clientX-dr[0])*.01;dv.pit=Math.max(-1.4,Math.min(1.4,dv.pit+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];detail()});
+const up=()=>{dr=null};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+[["vb",0,.12],["vs2",-Math.PI/2,.1],["vf",Math.PI,.12],["vt",0,1.25]].forEach(([id,y,p])=>$(id).onclick=()=>{dv.yaw=y;dv.pit=p;detail()})}
+$("gun").onchange=()=>{gun.first=true;ensureModel(GN());detail();$("gdd").textContent=GN().d};$("gdet").addEventListener("toggle",()=>{detail();$("gdd").textContent=GN().d});detail();$("gdd").textContent=GN().d;$("cyc").onchange=cycSet;cycSet();
 hist();trace();requestAnimationFrame(loop);
 }
 </script></body></html>

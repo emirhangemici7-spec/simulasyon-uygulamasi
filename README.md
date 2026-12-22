@@ -52,3 +52,19 @@ Telefonu ya da tableti tabanca gibi tutarak nişan ve tetik kontrolü çalışı
 - **Gez ve arpacık bağımsız:** Hedef sabit, tabanca hareket eder. Gyro (dönme) arpacığı gezden daha çok oynatır; ivmeölçer (öteleme) göze yakın gezi daha çok. Aradaki fark "hiza sapması" olarak ölçülür, vuruşu kaydırır ve sonuçta "Gez-arpacık hizası" yorumu çıkar. "Görsel büyütme" sadece çizimi büyütür.
 - **Arkadan görünüş:** Nişan alırken tabanca arkadan görünür. Her modelin gezi, arpacığı ve arka kapağı kendi biçiminde çizilir: TP9 SF Elite (siyah U gez, fiber optik arpacık, kapalı striker kapağı), METE SFT (3 beyaz nokta, arka uç kapağı), SAR9 (gez altında polimer arka kapak), Kılınç 2000 (açıkta horoz, kare gez). "Tabanca detayı" bölümünde etiketli arkadan görünüş var. Çizimler özelliklerin temsilidir, ölçekli teknik resim değildir.
 
+## 3B tabanca modelleri
+
+- **Canik Rival-S (3B model):** FBX dosyasından dönüştürüldü. Kızak, kabza, kompansatör, optik ve dokular dahildir. Optik varsayılan olarak kapalıdır, çünkü açık nişan hattını kapatır; Ayarlar'dan açılabilir.
+- **Canik METE SFT Threaded (3B model):** Blender dosyasından dönüştürüldü. Model düşük çokgenli ve dokusuzdur; renkleri sonradan atandı, ölçeği kızak genişliğine göre ayarlandı.
+- Nişan görüntüsünde model arkadan, göz hattından çizilir. Gez ve arpacık, kamera konumunun hiza sapmasına göre kaymasıyla birbirinden bağımsız hareket eder; arpacık hedefte sabit kalır.
+- "Tabanca detayı" bölümünde model parmakla döndürülür; Arkadan, Yandan, Önden, Üstten düğmeleri vardır. Gez, arpacık ve arka kapak etiketlidir.
+- Dosyalar `models/` klasöründedir (`.json` + `.bin` + `tex/`). Görüntüleyici `gun3d.js` içindedir, ek kütüphane gerektirmez.
+- Model sahiplerinin lisansı ve atıf koşulları kaynak sayfalarına bağlıdır; paylaşmadan önce kontrol et.
+
+## Atış alanı: ortam sesi ve komutlar
+
+- **Ortam sesleri:** Uzaktan atışlar, kovan düşme sesi, kuş, çelik hedef çınlaması ve hafif rüzgâr. Tümü cihazda üretilir, ses dosyası yoktur.
+- **Seri atış:** "Atıcılar atış hattına" → "Silahlarınızı doldurun" → "Hedeflere dikkat" → "Hazır" → "Ateş!" → "Ateşi kes!" → boşaltma ve kontrol komutları → "Hat boş". "Ateş!" gelmeden tetik çekilemez.
+- Komutlar cihazın Türkçe ses motoruyla okunur, yoksa yalnız yazı görünür.
+- Ana ekrandaki **Atış alanı: Açık/Kapalı** düğmesi hepsini kapatır, ayarın kalıcıdır. Ayarlar altında ortam sesi, sesli komut ve seviye ayrıca seçilebilir.
+
